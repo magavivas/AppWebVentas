@@ -1,0 +1,46 @@
+.quantity-selector {
+  margin-top: 24px;
+}
+
+.quantity-selector p {
+  margin: 0 0 10px;
+  color: #111111;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.quantity-selector__control {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.quantity-selector__control button {
+  width: 42px;
+  height: 42px;
+  border: none;
+  background-color: #ffffff;
+  color: #111111;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.quantity-selector__control button:hover {
+  background-color: #f4f4f4;
+}
+
+.quantity-selector__control span {
+  min-width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-left: 1px solid #dddddd;
+  border-right: 1px solid #dddddd;
+  font-size: 15px;
+  font-weight: 700;
+}

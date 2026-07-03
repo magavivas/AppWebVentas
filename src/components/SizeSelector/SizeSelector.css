@@ -1,0 +1,38 @@
+.size-selector {
+  margin-top: 24px;
+}
+
+.size-selector p {
+  margin: 0 0 10px;
+  color: #111111;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.size-selector__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.size-selector__options button {
+  min-width: 44px;
+  height: 40px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: #222222;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.size-selector__options button:hover {
+  border-color: #111111;
+}
+
+.size-selector__button--active {
+  border-color: #111111 !important;
+  background-color: #111111 !important;
+  color: #ffffff !important;
+}
