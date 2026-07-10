@@ -23,7 +23,7 @@ function Navbar({
         </button>
 
         <Link className="navbar__logo" to="/">
-          Luna
+          Malva
         </Link>
 
         <Link className="navbar__cart" to="/carrito" aria-label="Ver carrito">
