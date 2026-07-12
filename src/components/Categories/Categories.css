@@ -1,21 +1,24 @@
 .categories {
   padding: 24px 16px 8px;
-  background-color: #ffffff;
+  background-color: transparent;
 }
 
 .categories__header {
-  margin-bottom: 14px;
+  max-width: var(--container);
+  margin: 0 auto 14px;
 }
 
 .categories__header h2 {
   margin: 0;
-  color: #111111;
+  color: var(--color-text-heading);
   font-size: 22px;
   line-height: 1.2;
   letter-spacing: 0;
 }
 
 .categories__list {
+  max-width: var(--container);
+  margin: 0 auto;
   display: flex;
   gap: 10px;
   overflow-x: auto;
@@ -30,31 +33,67 @@
 .categories__button {
   flex: 0 0 auto;
   min-height: 40px;
-  border: 1px solid #dddddd;
+  border: 1px solid var(--color-border);
   border-radius: 999px;
-  background-color: #ffffff;
-  color: #222222;
+  background-color: var(--color-surface);
+  color: var(--color-primary);
   padding: 0 16px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.categories__button:hover {
+  border-color: var(--color-lavender);
+  background-color: var(--color-surface-soft);
+}
+
+.categories__button:active {
+  transform: translateY(1px);
+}
+
+.categories__button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .categories__button--active {
-  border-color: #111111;
-  background-color: #111111;
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
   color: #ffffff;
 }
 
 @media (min-width: 768px) {
   .categories {
-    max-width: 1180px;
-    margin: 0 auto;
     padding: 32px 32px 12px;
   }
 
   .categories__list {
     flex-wrap: wrap;
     overflow-x: visible;
+  }
+}
+
+@media (min-width: 1024px) {
+  .categories {
+    padding-top: 38px;
+  }
+
+  .categories__header {
+    margin-bottom: 18px;
+  }
+
+  .categories__header h2 {
+    font-size: 26px;
+  }
+
+  .categories__button {
+    min-height: 42px;
+    padding: 0 18px;
   }
 }

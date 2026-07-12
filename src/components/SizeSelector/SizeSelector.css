@@ -4,7 +4,7 @@
 
 .size-selector p {
   margin: 0 0 10px;
-  color: #111111;
+  color: var(--color-text-heading);
   font-size: 15px;
   font-weight: 700;
 }
@@ -18,21 +18,36 @@
 .size-selector__options button {
   min-width: 44px;
   height: 40px;
-  border: 1px solid #dddddd;
-  border-radius: 6px;
-  background-color: #ffffff;
-  color: #222222;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  color: var(--color-primary);
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
 }
 
 .size-selector__options button:hover {
-  border-color: #111111;
+  border-color: var(--color-secondary);
+  background-color: var(--color-surface-soft);
+}
+
+.size-selector__options button:active {
+  transform: translateY(1px);
+}
+
+.size-selector__options button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
 }
 
 .size-selector__button--active {
-  border-color: #111111 !important;
-  background-color: #111111 !important;
+  border-color: var(--color-primary) !important;
+  background-color: var(--color-primary) !important;
   color: #ffffff !important;
 }
