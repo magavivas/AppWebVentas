@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import CartItem from "../../components/CartItem/CartItem";
 import "./Cart.css";
 
-const WHATSAPP_PHONE = "3517403770";
+const WHATSAPP_PHONE = "3513194345";
 
 function formatPrice(value){
   return new Intl.NumberFormat("es-AR", {
