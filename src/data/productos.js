@@ -4,7 +4,7 @@ export const productos = [
     nombre: "Jean Mom Azul",
     precio: 25000,
     descripcion: "Jean mom fit de tiro alto confeccionado en denim rígido.",
-    imagenes: ["../../public/jeans.webp", "../../public/jeans2.jpg"],
+    imagenes: ["/jeans.webp", "/jeans2.jpg"],
     talles: [36, 38, 40],
     categoria: "Jeans"
   },
