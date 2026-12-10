@@ -1,7 +1,7 @@
 # Data model and API contract
 
-Status: **proposal, pending review**. It closes Sprint 0 and is the input for the
-Prisma schema in Sprint 1.
+Status: **approved**. It closes Sprint 0 and is the input for the Prisma schema in
+Sprint 1.
 
 ## 1. General rules
 
@@ -173,7 +173,7 @@ Errors:
 | `images` is a list of paths | `images` is a list of objects with `url` |
 | `sizes` is a list | `variants` with `size` and `stock` |
 
-## 7. Open questions
+## 7. Decisions
 
-1. Is one category per product enough? (Proposed: yes.)
-2. Should publishing require at least one image? (Proposed: no, a placeholder is shown.)
+- A product belongs to exactly one category.
+- A product can be published without images; the store shows a placeholder.
