@@ -13,7 +13,7 @@ export const productos = [
     nombre: "Jean Recto Negro",
     precio: 28000,
     descripcion: "Jean mom fit de tiro alto confeccionado en denim rígido.",
-    imagenes: ["/jean2.jpg"],
+    imagenes: [],
     talles: [38, 40, 42],
     categoria: "Jeans"
   },
@@ -23,7 +23,7 @@ export const productos = [
     nombre: "Remera deportiva",
     precio: 15000,
     descripcion: "Remera deportiva negra elastizada",
-    imagenes: ["/remera2.jpg"],
+    imagenes: [],
     talles: ["M", "L", "XL"],
     categoria: "Remera"
   }

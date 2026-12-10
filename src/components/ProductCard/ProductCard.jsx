@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { formatPrice } from "../../utils/formatPrice";
 import "./ProductCard.css";
 
 /* Recibe un product de este formato:
@@ -9,22 +10,24 @@ import "./ProductCard.css";
     }
     */
 function ProductCard({ product }) {
-  // a Intl.NumberFormat lo usamos para pasar de 25000 a $25.000 más lindo
-  const formattedPrice = new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    maximumFractionDigits: 0,
-  }).format(product.precio);
+  const mainImage = product.imagenes[0];
 
   return (
     <article className="product-card">
-      
       <Link className="product-card__image-link" to={`/producto/${product.id}`}>
-        <img
-          className="product-card__image"
-          src={product.imagenes[0]}
-          alt={product.nombre}
-        />
+        {mainImage ? (
+          <img
+            className="product-card__image"
+            src={mainImage}
+            alt={product.nombre}
+          />
+        ) : (
+          <div
+            className="product-card__image"
+            role="img"
+            aria-label={`${product.nombre} (sin imagen)`}
+          />
+        )}
       </Link>
 
       <div className="product-card__content">
@@ -34,7 +37,8 @@ function ProductCard({ product }) {
           <Link to={`/producto/${product.id}`}>{product.nombre}</Link>
         </h3>
 
-        <p className="product-card__price">{formattedPrice}</p>
+        {/* formatPrice pasa de 25000 a $ 25.000 */}
+        <p className="product-card__price">{formatPrice(product.precio)}</p>
       </div>
     </article>
   );

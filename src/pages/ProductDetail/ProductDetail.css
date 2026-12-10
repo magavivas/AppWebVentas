@@ -128,3 +128,29 @@
     font-size: 28px;
   }
 }
+
+/* Mensajes al agregar al carrito (error de talle o confirmación) */
+.product-detail__feedback {
+  margin-top: 14px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.product-detail__feedback--error {
+  color: #a3324a;
+  font-weight: 700;
+}
+
+.product-detail__feedback--success {
+  color: var(--color-primary);
+}
+
+.product-detail__feedback a {
+  color: var(--color-secondary);
+  font-weight: 700;
+}
+
+.product-detail__feedback a:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
