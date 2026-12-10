@@ -27,3 +27,7 @@ dist-ssr
 .env
 .env.*
 !.env.example
+
+# Generated Prisma client
+backend/src/generated
+*.tsbuildinfo
