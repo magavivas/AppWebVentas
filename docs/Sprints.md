@@ -45,6 +45,7 @@ Sprint 4 — Panel de administración
 - Administrar categorías.
 - Administrar talles y stock.
 - Publicar y ocultar productos.
+- Editar la portada del inicio.
 Resultado: la dueña puede administrar la tienda desde una interfaz.
 
 Sprint 5 — Conectar la tienda existente
@@ -52,6 +53,7 @@ Sprint 5 — Conectar la tienda existente
 - Reemplazar los productos locales por los de PostgreSQL.
 - Adaptar las imágenes.
 - Adaptar talles y disponibilidad.
+- Aplicar el diseño del prototipo (docs/prototipo.html).
 - Mantener el carrito.
 - Mantener el checkout por WhatsApp.
 - Verificar que los cambios del panel se reflejen en la tienda.

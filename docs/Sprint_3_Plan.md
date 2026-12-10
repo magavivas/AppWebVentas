@@ -1,6 +1,8 @@
-# Sprint 3 plan: security and images
+# Sprint 3 plan: security, images and store changes
 
 Goal: only the administrator can change the catalog, and products can have photos.
+It also adds the product color and the editable home banner that the store
+prototype needs.
 Contract and rules: [Data_Model.md](Data_Model.md).
 
 **Out of scope:** the login screen and image screens (Sprint 4), password recovery
@@ -35,7 +37,9 @@ Each step ends with its tests passing and is one commit.
 | 3 | Signed upload URL, with the file path chosen by the backend | A file can be uploaded only through that URL | `feat(back): add signed image uploads` |
 | 4 | Register an uploaded image; order, primary image and alt text; public URLs in responses | A file that does not exist or belongs to another product is rejected | `feat(back): manage product images` |
 | 5 | Delete images, and their files when a draft is deleted | No file is left behind; another image becomes primary | `feat(back): delete product images` |
-| 6 | Walkthrough with a real account and photo; update the documentation | The full flow works against Supabase | `docs(back): document auth and images` |
+| 6 | Product color: migration, create, edit and responses | The color is saved and returned in the public catalog | `feat(back): add product color` |
+| 7 | Home banner: migration, public read, admin edit and picture replacement | Only the administrator can change it; the old picture file is removed | `feat(back): add editable home banner` |
+| 8 | Walkthrough with a real account and photo; update the documentation | The full flow works against Supabase | `docs(back): document auth and images` |
 
 ## Security rules
 
