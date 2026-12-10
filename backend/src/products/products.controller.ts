@@ -1,0 +1,60 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
+import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
+import { AdminGuard } from '../common/admin.guard.js';
+import { AdminProductQueryDto } from './dto/product-query.dto.js';
+import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
+import { ProductsService } from './products.service.js';
+
+@ApiTags('products (admin)')
+@ApiBearerAuth()
+@UseGuards(AdminGuard)
+@Controller()
+export class AdminProductsController {
+  constructor(private readonly products: ProductsService) {}
+
+  @Get('admin/products')
+  @ApiOperation({ summary: 'All products, in any status' })
+  findAll(@Query() query: AdminProductQueryDto) {
+    return this.products.findAll(query);
+  }
+
+  @Get('admin/products/:id')
+  @ApiOperation({ summary: 'Product detail, in any status' })
+  findOne(@Param('id', ParseUUIDPipe) id: string) {
+    return this.products.findOne(id);
+  }
+
+  @Post('products')
+  @ApiOperation({ summary: 'Create a product (as DRAFT)' })
+  create(@Body() dto: CreateProductDto) {
+    return this.products.create(dto);
+  }
+
+  @Patch('products/:id')
+  @ApiOperation({ summary: 'Edit name, description, price or category' })
+  update(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateProductDto,
+  ) {
+    return this.products.update(id, dto);
+  }
+
+  @Delete('products/:id')
+  @HttpCode(204)
+  @ApiOperation({ summary: 'Delete a draft' })
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.products.remove(id);
+  }
+}

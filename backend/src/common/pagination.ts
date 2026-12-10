@@ -7,6 +7,7 @@ export class PaginationQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(10000)
   page: number = 1;
 
   @ApiPropertyOptional({ default: 12, minimum: 1, maximum: 50 })
