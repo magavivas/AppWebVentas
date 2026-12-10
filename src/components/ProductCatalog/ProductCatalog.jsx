@@ -6,7 +6,10 @@ function ProductCatalog({ products = [] }) {
     <section className="product-catalog" id="catalogo">
       <div className="product-catalog__header">
         <h2>Productos</h2>
-        <p>{products.length} productos disponibles</p>
+        <p>
+          {products.length}{" "}
+          {products.length === 1 ? "producto disponible" : "productos disponibles"}
+        </p>
       </div>
 
       {products.length > 0 ? (
@@ -17,7 +20,7 @@ function ProductCatalog({ products = [] }) {
         </div>
       ) : (
         <p className="product-catalog__empty">
-          No encontramos productos para esta busqueda.
+          No encontramos productos para esta búsqueda.
         </p>
       )}
     </section>

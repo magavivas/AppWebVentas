@@ -12,6 +12,7 @@ function SizeSelector({ sizes, selectedSize, onSelectSize }) {
             type="button"
             className={selectedSize === size ? "size-selector__button--active" : ""}
             onClick={() => onSelectSize(size)}
+            aria-pressed={selectedSize === size}
           >
             {size}
           </button>

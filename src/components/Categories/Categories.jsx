@@ -8,9 +8,9 @@ function Categories({
   const categoriesList = ["Todas", ...categories];
 
   return (
-    <section className="categories" aria-label="Categorias de productos">
+    <section className="categories" aria-label="Categorías de productos">
       <div className="categories__header">
-        <h2>Categorias</h2>
+        <h2>Categorías</h2>
       </div>
 
       <div className="categories__list">

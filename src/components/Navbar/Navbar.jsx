@@ -15,7 +15,7 @@ function Navbar({
           className="navbar__menu-button"
           type="button"
           onClick={onOpenMenu} // cuando el usuario hace click se ejecuta onOpenMenu que era para los tres puntitos
-          aria-label="Abrir menu"
+          aria-label="Abrir menú"
         >
           <span></span>
           <span></span>
@@ -39,6 +39,7 @@ function Navbar({
         <input
           type="search"
           placeholder="Buscar productos"
+          aria-label="Buscar productos"
           value={searchTerm}
           onChange={onSearchChange} // acá se van capturando cada cambio: j je jea jean jeans
         />

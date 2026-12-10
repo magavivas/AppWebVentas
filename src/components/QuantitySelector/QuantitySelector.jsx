@@ -13,9 +13,15 @@ function QuantitySelector({ quantity, onChangeQuantity }) {
       <p>Cantidad</p>
 
       <div className="quantity-selector__control">
-        <button type="button" onClick={decreaseQuantity}>-</button>
-        <span>{quantity}</span>
-        <button type="button" onClick={() => onChangeQuantity(quantity + 1)}>+</button>
+        <button type="button" onClick={decreaseQuantity} aria-label="Restar una unidad">-</button>
+        <span aria-live="polite">{quantity}</span>
+        <button
+          type="button"
+          onClick={() => onChangeQuantity(quantity + 1)}
+          aria-label="Sumar una unidad"
+        >
+          +
+        </button>
       </div>
     </div>
   );
