@@ -1,5 +1,6 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import { ApiResponses } from '../common/api-responses.js';
 import { ProductQueryDto } from './dto/product-query.dto.js';
 import { ProductsService } from './products.service.js';
 
@@ -11,12 +12,14 @@ export class PublicProductsController {
 
   @Get()
   @ApiOperation({ summary: 'Published products' })
+  @ApiResponses(200, 400)
   findAll(@Query() query: ProductQueryDto) {
     return this.products.findPublished(query);
   }
 
   @Get(':id')
   @ApiOperation({ summary: 'Published product detail' })
+  @ApiResponses(200, 400, 404)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.products.findPublishedById(id);
   }

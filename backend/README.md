@@ -14,6 +14,16 @@ npm run start:dev
 - Health: http://localhost:3000/api/v1/health
 - API docs (Swagger): http://localhost:3000/api/docs
 
+## Admin routes
+
+There is no login yet. To use the admin endpoints on your computer, set
+`ALLOW_UNPROTECTED_ADMIN=true` in `.env`. Never set it on a server.
+
+## Try the catalog
+
+In Swagger, in this order: create a category, create a product with its
+`categoryId`, set its sizes, publish it, and see it in `GET /api/v1/products`.
+
 ## Scripts
 
 | Script | Purpose |

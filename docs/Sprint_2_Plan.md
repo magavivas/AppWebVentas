@@ -6,6 +6,8 @@ public catalog. Contract and rules: [Data_Model.md](Data_Model.md).
 **Out of scope:** login and image upload (Sprint 3), admin panel (Sprint 4),
 connecting the store (Sprint 5).
 
+Status: **completed**.
+
 ## Safety until Sprint 3
 
 Admin routes have no login yet. They go through a temporary `AdminGuard` that is

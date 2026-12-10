@@ -30,6 +30,13 @@ export function setupApp(app: INestApplication) {
 
   const document = new DocumentBuilder()
     .setTitle('Malva Store API')
+    .setDescription(
+      [
+        'Prices are integers in cents: 2500000 = $ 25.000.',
+        'Admin endpoints only work on a developer computer (ALLOW_UNPROTECTED_ADMIN=true) until the login exists.',
+        'Product images are added in a later sprint.',
+      ].join('\n\n'),
+    )
     .setVersion('1')
     .addBearerAuth()
     .build();
