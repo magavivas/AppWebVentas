@@ -8,9 +8,10 @@ connecting the store (Sprint 5).
 
 ## Safety until Sprint 3
 
-Admin routes have no login yet. They go through a temporary `AdminGuard` that
-rejects every request when `NODE_ENV=production`, so an accidental deployment
-does not expose them. Sprint 3 replaces it with the real token check.
+Admin routes have no login yet. They go through a temporary `AdminGuard` that is
+closed by default: it only lets requests through where `ALLOW_UNPROTECTED_ADMIN=true`
+is set (a developer's computer), and never when `NODE_ENV=production`. Sprint 3
+replaces it with the real token check.
 
 ## Steps
 

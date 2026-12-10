@@ -1,6 +1,8 @@
 import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { HttpAdapterHost } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { PrismaExceptionFilter } from './common/prisma-exception.filter.js';
 
 // Shared by main.ts and the e2e tests so both run the same configuration.
 export function setupApp(app: INestApplication) {
@@ -18,6 +20,10 @@ export function setupApp(app: INestApplication) {
       forbidNonWhitelisted: true,
       transform: true,
     }),
+  );
+
+  app.useGlobalFilters(
+    new PrismaExceptionFilter(app.get(HttpAdapterHost).httpAdapter),
   );
 
   app.enableShutdownHooks();
