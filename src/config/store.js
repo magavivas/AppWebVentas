@@ -1,11 +1,10 @@
-// Configuración general de la tienda. Modificar acá para que el cambio
-// se aplique en todo el sitio.
+// General store settings. A change here applies to the whole site.
 
 export const STORE_NAME = "Malva Store";
 
-// Número de WhatsApp en formato internacional, como lo requiere wa.me:
-// 54 (Argentina) + 9 (celular) + código de área sin 0 + número sin 15.
-// Solo dígitos: sin "+", espacios ni guiones.
+// WhatsApp number in the international format wa.me requires:
+// 54 (Argentina) + 9 (mobile) + area code without 0 + number without 15.
+// Digits only: no "+", spaces or dashes.
 export const WHATSAPP_PHONE = "5493513194345";
 
 export function buildWhatsAppUrl(message) {

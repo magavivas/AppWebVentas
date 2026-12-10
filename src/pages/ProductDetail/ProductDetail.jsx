@@ -20,8 +20,8 @@ function ProductDetail({ onAddToCart }) {
     );
   }
 
-  // La key hace que, al pasar de un producto a otro, React cree el contenido
-  // desde cero: talle, cantidad, imagen y mensajes vuelven a su valor inicial.
+  // The key makes React remount the content when switching products, so size,
+  // quantity, image and messages reset.
   return (
     <ProductDetailContent
       key={product.id}
@@ -32,11 +32,11 @@ function ProductDetail({ onAddToCart }) {
 }
 
 function ProductDetailContent({ product, onAddToCart }) {
-  // para la elección del talle
+  // selected size
   const [selectedSize, setSelectedSize] = useState("");
-  // para la cantidad
+  // selected quantity
   const [quantity, setQuantity] = useState(1);
-  // mensaje para el usuario: { type: "error" | "success", text }
+  // message for the user: { type: "error" | "success", text }
   const [feedback, setFeedback] = useState(null);
 
   function handleSelectSize(size) {
@@ -60,11 +60,11 @@ function ProductDetailContent({ product, onAddToCart }) {
 
     onAddToCart({
       productId: product.id,
-      nombre: product.nombre,
-      precio: product.precio,
-      imagen: product.imagenes[0] ?? "",
-      talle: selectedSize,
-      cantidad: quantity,
+      name: product.name,
+      price: product.price,
+      image: product.images[0] ?? "",
+      size: selectedSize,
+      quantity,
     });
 
     setFeedback({
@@ -75,18 +75,18 @@ function ProductDetailContent({ product, onAddToCart }) {
 
   return (
     <main className="product-detail">
-      <ProductGallery images={product.imagenes} productName={product.nombre} />
+      <ProductGallery images={product.images} productName={product.name} />
 
       <section className="product-detail__info">
-        <p className="product-detail__category">{product.categoria}</p>
-        <h1>{product.nombre}</h1>
-        <p className="product-detail__price">{formatPrice(product.precio)}</p>
-        <p className="product-detail__description">{product.descripcion}</p>
+        <p className="product-detail__category">{product.category}</p>
+        <h1>{product.name}</h1>
+        <p className="product-detail__price">{formatPrice(product.price)}</p>
+        <p className="product-detail__description">{product.description}</p>
 
         <SizeSelector
-          sizes={product.talles} // Lista de los talles
-          selectedSize={selectedSize} // Valor actual del estado
-          onSelectSize={handleSelectSize} // Función que cambia el estado
+          sizes={product.sizes} // available sizes
+          selectedSize={selectedSize} // current value
+          onSelectSize={handleSelectSize} // updates the value
         />
 
         <QuantitySelector

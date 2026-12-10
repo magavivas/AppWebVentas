@@ -6,16 +6,16 @@ import "./Home.css";
 
 const ALL_CATEGORIES = "Todas";
 
-// searchTerm -> será el texto que escriba el usuario
+// searchTerm: text typed by the user
 function Home({ searchTerm }) {
-  // La categoría seleccionada se guarda en la URL (?categoria=Jeans).
-  // Así el filtro, el botón activo y los enlaces compartidos siempre coinciden.
+  // The selected category is stored in the URL (?categoria=Jeans), so the
+  // filter, the active button and shared links always match.
   const [searchParams, setSearchParams] = useSearchParams();
 
   const products = getProducts();
   const categories = getCategories();
 
-  // Si la URL trae una categoría que no existe, se muestran todas.
+  // An unknown category in the URL shows everything.
   const categoryFromUrl = searchParams.get("categoria");
   const activeCategory = categories.includes(categoryFromUrl)
     ? categoryFromUrl
@@ -38,14 +38,14 @@ function Home({ searchTerm }) {
   const normalizedSearch = searchTerm.trim().toLowerCase();
 
   const filteredProducts = products.filter((product) => {
-    // filtrar por ESCRITO
-    const matchesSearch = product.nombre
+    // filter by search text
+    const matchesSearch = product.name
       .toLowerCase()
       .includes(normalizedSearch);
 
-    // filtrar por SELECCION
+    // filter by selected category
     const matchesCategory =
-      activeCategory === ALL_CATEGORIES || product.categoria === activeCategory;
+      activeCategory === ALL_CATEGORIES || product.category === activeCategory;
 
     return matchesSearch && matchesCategory;
   });

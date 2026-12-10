@@ -2,27 +2,27 @@ import { formatPrice } from "../../utils/formatPrice";
 import "./CartItem.css";
 
 function CartItem({ item, onRemoveFromCart }) {
-  const subtotal = item.precio * item.cantidad;
+  const subtotal = item.price * item.quantity;
 
   return (
     <article className="cart-item">
-      {item.imagen ? (
-        <img className="cart-item__image" src={item.imagen} alt={item.nombre} />
+      {item.image ? (
+        <img className="cart-item__image" src={item.image} alt={item.name} />
       ) : (
         <div
           className="cart-item__image"
           role="img"
-          aria-label={`${item.nombre} (sin imagen)`}
+          aria-label={`${item.name} (sin imagen)`}
         />
       )}
 
       <div className="cart-item__content">
-        <h3>{item.nombre}</h3>
+        <h3>{item.name}</h3>
 
-        <p className="cart-item__detail">Talle: {item.talle}</p>
-        <p className="cart-item__detail">Cantidad: {item.cantidad}</p>
+        <p className="cart-item__detail">Talle: {item.size}</p>
+        <p className="cart-item__detail">Cantidad: {item.quantity}</p>
         <p className="cart-item__detail">
-          Precio unitario: {formatPrice(item.precio)}
+          Precio unitario: {formatPrice(item.price)}
         </p>
 
         <div className="cart-item__footer">
@@ -30,8 +30,8 @@ function CartItem({ item, onRemoveFromCart }) {
 
           <button
             type="button"
-            onClick={() => onRemoveFromCart(item.productId, item.talle)}
-            aria-label={`Eliminar ${item.nombre} talle ${item.talle} del carrito`}
+            onClick={() => onRemoveFromCart(item.productId, item.size)}
+            aria-label={`Eliminar ${item.name} talle ${item.size} del carrito`}
           >
             Eliminar
           </button>

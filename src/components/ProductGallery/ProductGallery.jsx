@@ -2,8 +2,8 @@ import { useState } from "react";
 import "./ProductGallery.css";
 
 function ProductGallery({ images = [], productName }) {
-  // si el usuario toca otra miniatura, la imagen grande cambia.
-  // Se guarda la posición (y no la ruta) para que funcione aunque se repita una imagen.
+  // Clicking another thumbnail changes the main image.
+  // The index is stored (not the path) so repeated images still work.
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   if (images.length === 0) {

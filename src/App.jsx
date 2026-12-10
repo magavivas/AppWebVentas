@@ -36,8 +36,8 @@ function App() {
     setSearchTerm(event.target.value);
   }
 
-  // Si se busca desde otra página (detalle, carrito), se vuelve al catálogo
-  // para mostrar los resultados.
+  // Searching from another page (detail, cart) goes back to the catalog
+  // so the results are visible.
   function handleSearchSubmit(event) {
     event.preventDefault();
 
@@ -65,7 +65,7 @@ function App() {
       />
 
       <Routes>
-        {/* La categoría seleccionada vive en la URL (?categoria=) */}
+        {/* The selected category lives in the URL (?categoria=) */}
         <Route path="/" element={<Home searchTerm={searchTerm} />} />
 
         <Route
@@ -85,8 +85,7 @@ function App() {
           }
         />
 
-        {/* Cualquier dirección desconocida vuelve al inicio en lugar de
-            mostrar una página vacía. */}
+        {/* Unknown addresses redirect home instead of showing an empty page. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </>

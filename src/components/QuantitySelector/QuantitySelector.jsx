@@ -1,6 +1,6 @@
 import "./QuantitySelector.css";
 
-// cuando el usuario seleccione el + se hace onChangeQuantity(quantity+1)
+// the + button calls onChangeQuantity(quantity + 1)
 function QuantitySelector({ quantity, onChangeQuantity }) {
   function decreaseQuantity() {
     if (quantity > 1) {

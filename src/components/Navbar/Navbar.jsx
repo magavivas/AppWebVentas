@@ -2,11 +2,11 @@ import { Link } from "react-router-dom";
 import "./Navbar.css";
 
 function Navbar({
-  searchTerm, // será el texto que escriba el usuario
-  onSearchChange, // j je jea jean jeans
-  onSearchSubmit, // se ejecuta cuando presiona Enter
+  searchTerm, // text typed by the user
+  onSearchChange, // called on every keystroke
+  onSearchSubmit, // runs when the user presses Enter
   cartItemsCount = 0, 
-  onOpenMenu, // Para cuando toquen los tres puntitos
+  onOpenMenu, // opens the side menu
 }) {
   return (
     <header className="navbar">
@@ -14,7 +14,7 @@ function Navbar({
         <button
           className="navbar__menu-button"
           type="button"
-          onClick={onOpenMenu} // cuando el usuario hace click se ejecuta onOpenMenu que era para los tres puntitos
+          onClick={onOpenMenu} // opens the side menu
           aria-label="Abrir menú"
         >
           <span></span>
@@ -30,7 +30,7 @@ function Navbar({
           <span className="navbar__cart-icon">🛒</span>
 
           {cartItemsCount > 0 && (
-            <span className="navbar__cart-count">{cartItemsCount}</span> /* Tenia un valor por defecto 0 */
+            <span className="navbar__cart-count">{cartItemsCount}</span>
           )}
         </Link>
       </div>
@@ -41,7 +41,7 @@ function Navbar({
           placeholder="Buscar productos"
           aria-label="Buscar productos"
           value={searchTerm}
-          onChange={onSearchChange} // acá se van capturando cada cambio: j je jea jean jeans
+          onChange={onSearchChange} // captures every change: j, je, jea, jean
         />
       </form>
     </header>

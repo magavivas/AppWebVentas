@@ -7,10 +7,10 @@ import "./Cart.css";
 function buildOrderMessage(cartItems, cartTotal) {
   const orderLines = cartItems.map((item, index) =>
     [
-      `${index + 1}. ${item.nombre}`,
-      `Talle: ${item.talle}`,
-      `Cantidad: ${item.cantidad}`,
-      `Subtotal: ${formatPrice(item.precio * item.cantidad)}`,
+      `${index + 1}. ${item.name}`,
+      `Talle: ${item.size}`,
+      `Cantidad: ${item.quantity}`,
+      `Subtotal: ${formatPrice(item.price * item.quantity)}`,
     ].join("\n")
   );
 
@@ -56,7 +56,7 @@ function Cart({ cartItems = [], cartTotal = 0, onRemoveFromCart, onClearCart }) 
         <div className="cart__items">
           {cartItems.map((item) => (
             <CartItem
-              key={`${item.productId}-${item.talle}`}
+              key={`${item.productId}-${item.size}`}
               item={item}
               onRemoveFromCart={onRemoveFromCart}
             />

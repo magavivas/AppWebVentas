@@ -1,19 +1,19 @@
-// Punto único de acceso a los datos del catálogo.
-// Hoy lee los datos locales de src/data/productos.js; cuando exista la API,
-// solo habrá que adaptar este archivo y no cada componente.
-import { productos } from "../data/productos";
+// Single access point to the catalog data.
+// It reads the local data in src/data/products.js for now; once the API exists,
+// only this file needs to change, not every component.
+import { products } from "../data/products";
 
 export function getProducts() {
-  return productos;
+  return products;
 }
 
-// Se compara como texto porque el id llega desde la URL (string) y en el
-// futuro puede dejar de ser numérico (por ejemplo, un UUID de la base de datos).
+// Compared as text because the id comes from the URL (a string) and will not
+// stay numeric (the database will use UUIDs).
 export function getProductById(id) {
-  return productos.find((product) => String(product.id) === String(id)) ?? null;
+  return products.find((product) => String(product.id) === String(id)) ?? null;
 }
 
-// Categorías sin repetir, en el orden en que aparecen en los productos.
+// Unique categories, in the order they appear in the products.
 export function getCategories() {
-  return [...new Set(productos.map((product) => product.categoria))];
+  return [...new Set(products.map((product) => product.category))];
 }

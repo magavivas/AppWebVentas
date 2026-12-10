@@ -1,9 +1,8 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-// Al cambiar de página (por ejemplo, del catálogo al detalle) vuelve al
-// principio. Solo reacciona a cambios de ruta: cambiar el filtro de
-// categoría (?categoria=) no mueve el scroll.
+// Scrolls to the top on page changes (e.g. catalog to detail). It only reacts
+// to path changes: switching the category filter (?categoria=) keeps the scroll.
 function ScrollToTop() {
   const { pathname } = useLocation();
 

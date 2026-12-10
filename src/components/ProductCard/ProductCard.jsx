@@ -2,15 +2,15 @@ import { Link } from "react-router-dom";
 import { formatPrice } from "../../utils/formatPrice";
 import "./ProductCard.css";
 
-/* Recibe un product de este formato:
+/* Expects a product shaped like:
    product = {
     id: 1,
-    nombre: "...",
-    precio: ...
+    name: "...",
+    price: ...
     }
     */
 function ProductCard({ product }) {
-  const mainImage = product.imagenes[0];
+  const mainImage = product.images[0];
 
   return (
     <article className="product-card">
@@ -19,26 +19,26 @@ function ProductCard({ product }) {
           <img
             className="product-card__image"
             src={mainImage}
-            alt={product.nombre}
+            alt={product.name}
           />
         ) : (
           <div
             className="product-card__image"
             role="img"
-            aria-label={`${product.nombre} (sin imagen)`}
+            aria-label={`${product.name} (sin imagen)`}
           />
         )}
       </Link>
 
       <div className="product-card__content">
-        <p className="product-card__category">{product.categoria}</p>
+        <p className="product-card__category">{product.category}</p>
 
         <h3 className="product-card__title">
-          <Link to={`/producto/${product.id}`}>{product.nombre}</Link>
+          <Link to={`/producto/${product.id}`}>{product.name}</Link>
         </h3>
 
-        {/* formatPrice pasa de 25000 a $ 25.000 */}
-        <p className="product-card__price">{formatPrice(product.precio)}</p>
+        {/* formatPrice turns 25000 into $ 25.000 */}
+        <p className="product-card__price">{formatPrice(product.price)}</p>
       </div>
     </article>
   );

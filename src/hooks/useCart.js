@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 const CART_STORAGE_KEY = "malva-store:cart";
 
-// Un mismo producto con distinto talle es una línea distinta del carrito.
-function isSameLine(item, productId, talle) {
-  return item.productId === productId && item.talle === talle;
+// The same product in a different size is a separate cart line.
+function isSameLine(item, productId, size) {
+  return item.productId === productId && item.size === size;
 }
 
 function isValidCartItem(item) {
@@ -13,35 +13,35 @@ function isValidCartItem(item) {
     typeof item === "object" &&
     item.productId !== undefined &&
     item.productId !== null &&
-    item.talle !== undefined &&
-    item.talle !== null &&
-    typeof item.nombre === "string" &&
-    Number.isFinite(item.precio) &&
-    Number.isInteger(item.cantidad) &&
-    item.cantidad > 0
+    item.size !== undefined &&
+    item.size !== null &&
+    typeof item.name === "string" &&
+    Number.isFinite(item.price) &&
+    Number.isInteger(item.quantity) &&
+    item.quantity > 0
   );
 }
 
-// Limpia lo que venga de localStorage: descarta datos inválidos, conserva
-// solo los campos conocidos y une líneas repetidas (mismo producto y talle).
+// Cleans whatever comes from localStorage: drops invalid entries, keeps only
+// known fields and merges repeated lines (same product and size).
 function normalizeCartItems(items) {
   return items.filter(isValidCartItem).reduce((result, item) => {
     const existingItem = result.find((current) =>
-      isSameLine(current, item.productId, item.talle)
+      isSameLine(current, item.productId, item.size)
     );
 
     if (existingItem) {
-      existingItem.cantidad += item.cantidad;
+      existingItem.quantity += item.quantity;
       return result;
     }
 
     result.push({
       productId: item.productId,
-      nombre: item.nombre,
-      precio: item.precio,
-      imagen: typeof item.imagen === "string" ? item.imagen : "",
-      talle: item.talle,
-      cantidad: item.cantidad,
+      name: item.name,
+      price: item.price,
+      image: typeof item.image === "string" ? item.image : "",
+      size: item.size,
+      quantity: item.quantity,
     });
     return result;
   }, []);
@@ -55,7 +55,7 @@ function loadCart() {
     const parsedCart = JSON.parse(storedCart);
     return Array.isArray(parsedCart) ? normalizeCartItems(parsedCart) : [];
   } catch {
-    // JSON dañado o almacenamiento no disponible: empezamos con el carrito vacío.
+    // Corrupt JSON or storage unavailable: start with an empty cart.
     return [];
   }
 }
@@ -64,21 +64,21 @@ function saveCart(items) {
   try {
     window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
   } catch {
-    // Si el navegador no permite guardar (modo privado, cuota llena),
-    // el carrito sigue funcionando en memoria.
+    // If the browser cannot save (private mode, quota full),
+    // the cart keeps working in memory.
   }
 }
 
 function useCart() {
-  // Se recupera el carrito guardado al iniciar la aplicación.
+  // Restore the saved cart on startup.
   const [cartItems, setCartItems] = useState(loadCart);
 
-  // Cada cambio del carrito se guarda en localStorage.
+  // Persist every cart change to localStorage.
   useEffect(() => {
     saveCart(cartItems);
   }, [cartItems]);
 
-  // Si el carrito cambia en otra pestaña del mismo navegador, se sincroniza.
+  // Stay in sync when the cart changes in another tab.
   useEffect(() => {
     function handleStorageChange(event) {
       if (event.key === CART_STORAGE_KEY || event.key === null) {
@@ -93,14 +93,14 @@ function useCart() {
   function addToCart(newItem) {
     setCartItems((currentItems) => {
       const existingItem = currentItems.find((item) =>
-        isSameLine(item, newItem.productId, newItem.talle)
+        isSameLine(item, newItem.productId, newItem.size)
       );
 
-      // Si ya está el mismo producto con el mismo talle, se suma la cantidad.
+      // Same product and size already in the cart: add up the quantity.
       if (existingItem) {
         return currentItems.map((item) =>
-          isSameLine(item, newItem.productId, newItem.talle)
-            ? { ...item, cantidad: item.cantidad + newItem.cantidad }
+          isSameLine(item, newItem.productId, newItem.size)
+            ? { ...item, quantity: item.quantity + newItem.quantity }
             : item
         );
       }
@@ -109,19 +109,19 @@ function useCart() {
         ...currentItems,
         {
           productId: newItem.productId,
-          nombre: newItem.nombre,
-          precio: newItem.precio,
-          imagen: newItem.imagen ?? "",
-          talle: newItem.talle,
-          cantidad: newItem.cantidad,
+          name: newItem.name,
+          price: newItem.price,
+          image: newItem.image ?? "",
+          size: newItem.size,
+          quantity: newItem.quantity,
         },
       ];
     });
   }
 
-  function removeFromCart(productId, talle) {
+  function removeFromCart(productId, size) {
     setCartItems((currentItems) =>
-      currentItems.filter((item) => !isSameLine(item, productId, talle))
+      currentItems.filter((item) => !isSameLine(item, productId, size))
     );
   }
 
@@ -129,15 +129,15 @@ function useCart() {
     setCartItems([]);
   }
 
-  // El subtotal se calcula siempre a partir de precio y cantidad, para que
-  // nunca quede desincronizado.
+  // Totals are always derived from price and quantity, so they never go
+  // out of sync.
   const cartTotal = cartItems.reduce(
-    (total, item) => total + item.precio * item.cantidad,
+    (total, item) => total + item.price * item.quantity,
     0
   );
 
   const cartItemsCount = cartItems.reduce(
-    (total, item) => total + item.cantidad,
+    (total, item) => total + item.quantity,
     0
   );
 

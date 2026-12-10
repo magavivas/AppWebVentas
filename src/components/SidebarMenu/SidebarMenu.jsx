@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import "./SidebarMenu.css";
 
 function SidebarMenu({ isOpen, onClose, categories = [] }) {
-  /* el sidebar-menu.. es una funcion de css */
+  /* the sidebar-menu--open class is what slides the panel in */
   return (
     <div className={`sidebar-menu ${isOpen ? "sidebar-menu--open" : ""}`}> 
         

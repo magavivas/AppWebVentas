@@ -129,7 +129,7 @@
   }
 }
 
-/* Mensajes al agregar al carrito (error de talle o confirmación) */
+/* Add-to-cart messages (missing size or confirmation) */
 .product-detail__feedback {
   margin-top: 14px;
   font-size: 14px;

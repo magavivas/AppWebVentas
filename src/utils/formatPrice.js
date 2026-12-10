@@ -1,4 +1,4 @@
-// Convierte 25000 en "$ 25.000" (formato monetario argentino, sin decimales).
+// Turns 25000 into "$ 25.000" (Argentine currency format, no decimals).
 const priceFormatter = new Intl.NumberFormat("es-AR", {
   style: "currency",
   currency: "ARS",
