@@ -15,6 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from '../common/admin.guard.js';
 import { AdminProductQueryDto } from './dto/product-query.dto.js';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
+import { ReplaceVariantsDto } from './dto/variants.dto.js';
 import { ProductsService } from './products.service.js';
 
 @ApiTags('products (admin)')
@@ -49,6 +50,15 @@ export class AdminProductsController {
     @Body() dto: UpdateProductDto,
   ) {
     return this.products.update(id, dto);
+  }
+
+  @Patch('products/:id/variants')
+  @ApiOperation({ summary: 'Replace the list of sizes and stock' })
+  replaceVariants(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ReplaceVariantsDto,
+  ) {
+    return this.products.replaceVariants(id, dto);
   }
 
   @Delete('products/:id')

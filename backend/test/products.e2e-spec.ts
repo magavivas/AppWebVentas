@@ -70,6 +70,10 @@ describe('Products admin (e2e)', () => {
     await http().post('/api/v1/products').send(valid).expect(403);
     await http().patch(`/api/v1/products/${ID}`).send({}).expect(403);
     await http().delete(`/api/v1/products/${ID}`).expect(403);
+    await http()
+      .patch(`/api/v1/products/${ID}/variants`)
+      .send({ variants: [] })
+      .expect(403);
   });
 
   it('lists with filters, order and pages', async () => {
@@ -138,6 +142,53 @@ describe('Products admin (e2e)', () => {
       .send({ price: 3000000 })
       .expect(200);
     expect(product.update.mock.calls[0][0].data).toEqual({ price: 3000000 });
+  });
+
+  it('replaces the sizes, keeping the order sent', async () => {
+    product.update.mockResolvedValue(record);
+
+    await http()
+      .patch(`/api/v1/products/${ID}/variants`)
+      .send({
+        variants: [
+          { size: ' S ', stock: 0 },
+          { size: 'M', stock: 4 },
+        ],
+      })
+      .expect(200);
+
+    expect(product.update.mock.calls[0][0].data.variants).toEqual({
+      deleteMany: {},
+      createMany: {
+        data: [
+          { size: 'S', stock: 0, position: 0 },
+          { size: 'M', stock: 4, position: 1 },
+        ],
+      },
+    });
+  });
+
+  it.each([
+    [
+      'a repeated size',
+      [
+        { size: 'M', stock: 1 },
+        { size: ' m', stock: 2 },
+      ],
+    ],
+    ['negative stock', [{ size: 'M', stock: -1 }]],
+    ['decimal stock', [{ size: 'M', stock: 1.5 }]],
+    ['an empty size', [{ size: ' ', stock: 1 }]],
+    ['a missing stock', [{ size: 'M' }]],
+    ['a null entry', [null]],
+    ['a plain text entry', ['M']],
+    ['no list', undefined],
+  ])('rejects sizes with %s', async (_case, variants) => {
+    await http()
+      .patch(`/api/v1/products/${ID}/variants`)
+      .send({ variants })
+      .expect(400);
+    expect(product.update).not.toHaveBeenCalled();
   });
 
   it('answers 404 for a missing product', async () => {

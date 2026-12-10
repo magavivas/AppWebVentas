@@ -9,6 +9,7 @@ import { PrismaService } from '../database/prisma.service.js';
 import { ProductStatus } from '../generated/prisma/client.js';
 import { AdminProductQueryDto } from './dto/product-query.dto.js';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
+import { ReplaceVariantsDto } from './dto/variants.dto.js';
 import { buildOrderBy, buildWhere } from './product-filters.js';
 import { PRODUCT_INCLUDE, toAdminProductResponse } from './product.mapper.js';
 
@@ -74,6 +75,30 @@ export class ProductsService {
     const product = await this.prisma.product.update({
       where: { id },
       data: dto,
+      include: PRODUCT_INCLUDE,
+    });
+    return toAdminProductResponse(product);
+  }
+
+  // A single nested write, so Prisma runs it as one transaction: either the
+  // whole list is replaced or nothing changes.
+  async replaceVariants(id: string, { variants }: ReplaceVariantsDto) {
+    const product = await this.prisma.product.update({
+      where: { id },
+      data: {
+        // Changing the sizes counts as editing the product
+        updatedAt: new Date(),
+        variants: {
+          deleteMany: {},
+          createMany: {
+            data: variants.map(({ size, stock }, position) => ({
+              size,
+              stock,
+              position,
+            })),
+          },
+        },
+      },
       include: PRODUCT_INCLUDE,
     });
     return toAdminProductResponse(product);
