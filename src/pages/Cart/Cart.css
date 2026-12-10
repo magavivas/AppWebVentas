@@ -158,3 +158,30 @@
     gap: 32px;
   }
 }
+
+/* Botón secundario para vaciar el carrito */
+.cart__clear {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  color: var(--color-secondary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.cart__clear:hover {
+  background-color: var(--color-surface-soft);
+  color: var(--color-primary-hover);
+}
+
+.cart__clear:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}

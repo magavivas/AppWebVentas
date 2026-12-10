@@ -1,41 +1,34 @@
 import { Link } from "react-router-dom";
 import CartItem from "../../components/CartItem/CartItem";
+import { buildWhatsAppUrl } from "../../config/store";
+import { formatPrice } from "../../utils/formatPrice";
 import "./Cart.css";
 
-const WHATSAPP_PHONE = "3513194345";
+function buildOrderMessage(cartItems, cartTotal) {
+  const orderLines = cartItems.map((item, index) =>
+    [
+      `${index + 1}. ${item.nombre}`,
+      `Talle: ${item.talle}`,
+      `Cantidad: ${item.cantidad}`,
+      `Subtotal: ${formatPrice(item.precio * item.cantidad)}`,
+    ].join("\n")
+  );
 
-function formatPrice(value){
-  return new Intl.NumberFormat("es-AR", {
-    style: "currency",
-    currency: "ARS",
-    maximumFractionDigits: 0,
-  }).format(value)
+  return [
+    "¡Hola! Quiero hacer este pedido:",
+    "",
+    orderLines.join("\n\n"),
+    "",
+    `Total: ${formatPrice(cartTotal)}`,
+  ].join("\n");
 }
 
-function Cart({ cartItems = [], cartTotal = 0, onRemoveFromCart }) {
-  const formattedTotal = formatPrice(cartTotal);
-
-  const orderMessage = cartItems.map((item, index) => {
-    return `${index+1}. ${item.nombre}
-    Talle: ${item.talle}
-    Cantidad: ${item.cantidad}
-    Subtotal: ${formatPrice(item.subtotal)}`;
-  }).join("\n\n")
-
-  const whatsappMessage = `Hola! Quiero hacer este pedido:
-    ${orderMessage}
-    
-    Total: ${formattedTotal}`
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_PHONE}?text=${encodeURIComponent(
-    whatsappMessage
-  )}`;
-
+function Cart({ cartItems = [], cartTotal = 0, onRemoveFromCart, onClearCart }) {
   if (cartItems.length === 0) {
     return (
       <main className="cart cart--empty">
-        <h1>Tu carrito esta vacio</h1>
-        <p>Agrega productos para preparar tu pedido.</p>
+        <h1>Tu carrito está vacío</h1>
+        <p>Agregá productos para preparar tu pedido.</p>
 
         <Link className="cart__link" to="/">
           Ver productos
@@ -44,11 +37,19 @@ function Cart({ cartItems = [], cartTotal = 0, onRemoveFromCart }) {
     );
   }
 
+  const whatsappUrl = buildWhatsAppUrl(buildOrderMessage(cartItems, cartTotal));
+
+  function handleClearCart() {
+    if (window.confirm("¿Querés quitar todos los productos del carrito?")) {
+      onClearCart();
+    }
+  }
+
   return (
     <main className="cart">
       <header className="cart__header">
         <h1>Carrito</h1>
-        <p>Revisa tu pedido antes de enviarlo.</p>
+        <p>Revisá tu pedido antes de enviarlo.</p>
       </header>
 
       <section className="cart__content">
@@ -67,7 +68,7 @@ function Cart({ cartItems = [], cartTotal = 0, onRemoveFromCart }) {
 
           <div className="cart__summary-row">
             <span>Subtotal</span>
-            <strong>{formattedTotal}</strong>
+            <strong>{formatPrice(cartTotal)}</strong>
           </div>
 
           <a
@@ -76,9 +77,12 @@ function Cart({ cartItems = [], cartTotal = 0, onRemoveFromCart }) {
             target="_blank"
             rel="noreferrer"
           >
-            Enviar pedido por Whatsapp
+            Enviar pedido por WhatsApp
           </a>
 
+          <button className="cart__clear" type="button" onClick={handleClearCart}>
+            Vaciar carrito
+          </button>
         </aside>
       </section>
     </main>
