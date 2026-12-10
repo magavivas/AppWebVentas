@@ -15,6 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { AdminGuard } from '../common/admin.guard.js';
 import { AdminProductQueryDto } from './dto/product-query.dto.js';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
+import { ChangeStatusDto } from './dto/status.dto.js';
 import { ReplaceVariantsDto } from './dto/variants.dto.js';
 import { ProductsService } from './products.service.js';
 
@@ -50,6 +51,15 @@ export class AdminProductsController {
     @Body() dto: UpdateProductDto,
   ) {
     return this.products.update(id, dto);
+  }
+
+  @Patch('products/:id/status')
+  @ApiOperation({ summary: 'Publish, hide or archive' })
+  changeStatus(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ChangeStatusDto,
+  ) {
+    return this.products.changeStatus(id, dto);
   }
 
   @Patch('products/:id/variants')

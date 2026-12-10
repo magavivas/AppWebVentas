@@ -74,6 +74,7 @@ describe('Products admin (e2e)', () => {
       .patch(`/api/v1/products/${ID}/variants`)
       .send({ variants: [] })
       .expect(403);
+    await http().patch(`/api/v1/products/${ID}/status`).send({}).expect(403);
   });
 
   it('lists with filters, order and pages', async () => {
@@ -189,6 +190,83 @@ describe('Products admin (e2e)', () => {
       .send({ variants })
       .expect(400);
     expect(product.update).not.toHaveBeenCalled();
+  });
+
+  const complete = {
+    price: 100,
+    category: { active: true },
+    _count: { variants: 1 },
+  };
+  const setStatus = (status: string) =>
+    http().patch(`/api/v1/products/${ID}/status`).send({ status });
+
+  it('publishes a complete product', async () => {
+    product.findUnique.mockResolvedValue(complete);
+    product.update.mockResolvedValue(record);
+
+    await setStatus('PUBLISHED').expect(200);
+    expect(product.update.mock.calls[0][0].data).toEqual({
+      status: 'PUBLISHED',
+    });
+  });
+
+  it.each([
+    ['a price of 0', { ...complete, price: 0 }],
+    ['an inactive category', { ...complete, category: { active: false } }],
+    ['no sizes', { ...complete, _count: { variants: 0 } }],
+  ])('does not publish with %s', async (_case, found) => {
+    product.findUnique.mockResolvedValue(found);
+
+    await setStatus('PUBLISHED').expect(409);
+    expect(product.update).not.toHaveBeenCalled();
+  });
+
+  it.each(['DRAFT', 'ARCHIVED'])(
+    'moves to %s without requirements',
+    async (status) => {
+      product.update.mockResolvedValue(record);
+
+      await setStatus(status).expect(200);
+      expect(product.findUnique).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects an unknown status', async () => {
+    await setStatus('HIDDEN').expect(400);
+  });
+
+  it('does not leave a published product incomplete', async () => {
+    const OTHER = '11111111-2222-4333-8444-555555555555';
+    product.findUnique.mockResolvedValue({
+      status: 'PUBLISHED',
+      categoryId: CATEGORY_ID,
+    });
+    category.findUnique.mockResolvedValue({ id: OTHER, active: false });
+
+    await http().patch(`/api/v1/products/${ID}`).send({ price: 0 }).expect(409);
+    await http()
+      .patch(`/api/v1/products/${ID}`)
+      .send({ categoryId: OTHER })
+      .expect(409);
+    await http()
+      .patch(`/api/v1/products/${ID}/variants`)
+      .send({ variants: [] })
+      .expect(409);
+    expect(product.update).not.toHaveBeenCalled();
+  });
+
+  it('still allows other edits on a published product', async () => {
+    product.findUnique.mockResolvedValue({
+      status: 'PUBLISHED',
+      categoryId: CATEGORY_ID,
+    });
+    category.findUnique.mockResolvedValue({ id: CATEGORY_ID, active: false });
+    product.update.mockResolvedValue(record);
+
+    await http()
+      .patch(`/api/v1/products/${ID}`)
+      .send({ price: 200, categoryId: CATEGORY_ID })
+      .expect(200);
   });
 
   it('answers 404 for a missing product', async () => {

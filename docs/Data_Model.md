@@ -162,7 +162,7 @@ Errors:
 | 401 | Missing or invalid token |
 | 403 | Authenticated, but not the administrator |
 | 404 | Not found (also unpublished products on public routes) |
-| 409 | Conflict: duplicate name or size, or deletion not allowed |
+| 409 | Conflict: duplicate name, deletion not allowed, or publishing rules not met |
 
 ## 6. Frontend impact (Sprint 5)
 
