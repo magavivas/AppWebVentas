@@ -1,20 +1,29 @@
-En src/data/productos.js Tengo los datos de todos los productos (por ahora jean)
+# Malva Store
 
-ProductCard existe para mostrar UN producto individual.
+Clothing store website: product catalog, product detail, cart and orders via WhatsApp.
 
-ProductCatalog --> muestra la lista completa de productos, recorriendo el
-                   array que después vendrá desde productos.js
+## Development
 
+```
+npm install
+cp .env.example .env
+npm run dev
+```
 
+Other scripts: `npm run lint`, `npm run build`.
 
-ProductDetail --> contiene los componentes:
-            ProductGallery -> sólo muestra imágenes
-            SizeSelector -> selección de talles
-            QuantitySelector -> cantidad elegida
+## Structure
 
+- `src/data/products.js`: local product data (until the API exists).
+- `src/services/catalog.js`: single access point to the catalog data.
+- `src/hooks/useCart.js`: cart state, persisted in `localStorage`. Shared by the
+  navbar counter, product detail and cart page.
+- `src/config/store.js`: store settings, including the WhatsApp number.
+- `ProductCatalog` renders the list; `ProductCard` renders one product.
+- `ProductDetail` combines `ProductGallery`, `SizeSelector` and `QuantitySelector`.
 
-Hook useCart --> porque el carrito se debe ver desde:
-                    Home (el número del carrito en el Navbar)
-                    ProductDetail (cuando agregás un producto)
-                    Cart (para mostrar todos los productos)
+## Documentation
 
+- [Conventions](docs/Conventions.md): language, commits and branches.
+- [Data model and API contract](docs/Data_Model.md)
+- [Full-stack plan](docs/Plan_Malva_Store_Full_Stack.md) and [sprints](docs/Sprints.md) (Spanish)
