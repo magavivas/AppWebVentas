@@ -39,4 +39,5 @@ Deployment: the Vercel project's **Root Directory** must be `frontend`.
 - [Conventions](docs/Conventions.md): language, commits and branches.
 - [Data model and API contract](docs/Data_Model.md)
 - [Sprint 2 plan](docs/Sprint_2_Plan.md)
+- [Sprint 3 plan](docs/Sprint_3_Plan.md)
 - [Full-stack plan](docs/Plan_Malva_Store_Full_Stack.md) and [sprints](docs/Sprints.md) (Spanish)
