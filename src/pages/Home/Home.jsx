@@ -1,39 +1,61 @@
+import { useSearchParams } from "react-router-dom";
 import Categories from "../../components/Categories/Categories";
 import ProductCatalog from "../../components/ProductCatalog/ProductCatalog";
-import { productos } from "../../data/productos";
-import { useSearchParams } from "react-router-dom";
+import { getCategories, getProducts } from "../../services/catalog";
 import "./Home.css";
 
+const ALL_CATEGORIES = "Todas";
+
 // searchTerm -> será el texto que escriba el usuario
-function Home({ searchTerm, selectedCategory, onSelectCategory }) {
-  // Set elimina repetidos y nos devuelve, de cada producto, las categorias SIN REPETIR
-  const [searchParams] = useSearchParams();
+function Home({ searchTerm }) {
+  // La categoría seleccionada se guarda en la URL (?categoria=Jeans).
+  // Así el filtro, el botón activo y los enlaces compartidos siempre coinciden.
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const products = getProducts();
+  const categories = getCategories();
+
+  // Si la URL trae una categoría que no existe, se muestran todas.
   const categoryFromUrl = searchParams.get("categoria");
-  const activeCategory = categoryFromUrl || selectedCategory;
+  const activeCategory = categories.includes(categoryFromUrl)
+    ? categoryFromUrl
+    : ALL_CATEGORIES;
 
-  const categories = [...new Set(productos.map((product) => product.categoria))];
+  function handleSelectCategory(category) {
+    setSearchParams((currentParams) => {
+      const nextParams = new URLSearchParams(currentParams);
 
-  const filteredProducts = productos.filter((product) => {
+      if (category === ALL_CATEGORIES) {
+        nextParams.delete("categoria");
+      } else {
+        nextParams.set("categoria", category);
+      }
 
-    // filtrar por ESCRITO  
+      return nextParams;
+    });
+  }
+
+  const normalizedSearch = searchTerm.trim().toLowerCase();
+
+  const filteredProducts = products.filter((product) => {
+    // filtrar por ESCRITO
     const matchesSearch = product.nombre
       .toLowerCase()
-      .includes(searchTerm.toLowerCase());
+      .includes(normalizedSearch);
 
     // filtrar por SELECCION
     const matchesCategory =
-      activeCategory === "Todas" || product.categoria === activeCategory ;
+      activeCategory === ALL_CATEGORIES || product.categoria === activeCategory;
 
     return matchesSearch && matchesCategory;
   });
 
   return (
     <main className="home">
-
       <Categories
         categories={categories}
-        selectedCategory={selectedCategory}
-        onSelectCategory={onSelectCategory}
+        selectedCategory={activeCategory}
+        onSelectCategory={handleSelectCategory}
       />
 
       <ProductCatalog products={filteredProducts} />

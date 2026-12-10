@@ -10,18 +10,18 @@ function SidebarMenu({ isOpen, onClose, categories = [] }) {
         className="sidebar-menu__overlay"
         type="button"
         onClick={onClose}
-        aria-label="Cerrar menu"
+        aria-label="Cerrar menú"
       ></button>
 
       <aside className="sidebar-menu__panel">
         <div className="sidebar-menu__header">
-          <h2>Menu</h2>
+          <h2>Menú</h2>
 
           <button
             className="sidebar-menu__close"
             type="button"
             onClick={onClose}
-            aria-label="Cerrar menu"
+            aria-label="Cerrar menú"
           >
             ×
           </button>
@@ -38,13 +38,13 @@ function SidebarMenu({ isOpen, onClose, categories = [] }) {
         </nav>
 
         <div className="sidebar-menu__section">
-          <h3>Categorias</h3>
+          <h3>Categorías</h3>
 
           <div className="sidebar-menu__categories">
             {categories.map((category) => (
               <Link
                 key={category}
-                to={`/?categoria=${category}`}
+                to={`/?categoria=${encodeURIComponent(category)}`}
                 onClick={onClose}
               >
                 {category}
