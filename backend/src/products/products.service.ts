@@ -6,27 +6,65 @@ import {
 } from '@nestjs/common';
 import { Page, toSkipTake } from '../common/pagination.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { ProductStatus } from '../generated/prisma/client.js';
-import { AdminProductQueryDto } from './dto/product-query.dto.js';
+import { Prisma, ProductStatus } from '../generated/prisma/client.js';
+import {
+  AdminProductQueryDto,
+  ProductQueryDto,
+} from './dto/product-query.dto.js';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
 import { ChangeStatusDto } from './dto/status.dto.js';
 import { ReplaceVariantsDto } from './dto/variants.dto.js';
 import { buildOrderBy, buildWhere } from './product-filters.js';
-import { PRODUCT_INCLUDE, toAdminProductResponse } from './product.mapper.js';
+import {
+  PRODUCT_INCLUDE,
+  ProductRecord,
+  toAdminProductResponse,
+  toProductResponse,
+} from './product.mapper.js';
 import { publishProblems } from './publish-rules.js';
+
+// The store only sees published products of active categories
+const PUBLIC_WHERE = {
+  status: ProductStatus.PUBLISHED,
+  category: { active: true },
+} satisfies Prisma.ProductWhereInput;
 
 @Injectable()
 export class ProductsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async findAll(
-    query: AdminProductQueryDto,
-  ): Promise<Page<ReturnType<typeof toAdminProductResponse>>> {
+  findPublished(query: ProductQueryDto) {
+    // AND keeps the category filter from replacing the public conditions
+    const where = { AND: [PUBLIC_WHERE, buildWhere(query)] };
+    return this.findPage(where, query, toProductResponse);
+  }
+
+  async findPublishedById(id: string) {
+    const product = await this.prisma.product.findFirst({
+      where: { id, ...PUBLIC_WHERE },
+      include: PRODUCT_INCLUDE,
+    });
+
+    // Hidden products answer the same as missing ones
+    if (!product) {
+      throw new NotFoundException('Product not found');
+    }
+    return toProductResponse(product);
+  }
+
+  findAll(query: AdminProductQueryDto) {
     const where = {
       ...buildWhere(query),
       ...(query.status && { status: query.status }),
     };
+    return this.findPage(where, query, toAdminProductResponse);
+  }
 
+  private async findPage<T>(
+    where: Prisma.ProductWhereInput,
+    query: ProductQueryDto,
+    toResponse: (product: ProductRecord) => T,
+  ): Promise<Page<T>> {
     const [products, total] = await Promise.all([
       this.prisma.product.findMany({
         where,
@@ -38,7 +76,7 @@ export class ProductsService {
     ]);
 
     return {
-      items: products.map(toAdminProductResponse),
+      items: products.map((product) => toResponse(product)),
       page: query.page,
       limit: query.limit,
       total,
