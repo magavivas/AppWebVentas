@@ -25,7 +25,7 @@ Each step ends with its tests passing and is one commit.
 | 4 | Sizes and stock: replace the list in one transaction | Repeated sizes and negative stock are rejected | `feat(back): manage product sizes and stock` |
 | 5 | Publishing: change status, enforce publish rules | An incomplete product cannot be published or left incomplete | `feat(back): add product publishing rules` |
 | 6 | Public catalog: list with category, search, sort and pages; detail | Only published products of active categories appear | `feat(back): add public catalog endpoints` |
-| 7 | Seed script with the current three products | Running it twice does not duplicate data | `chore(db): add catalog seed` |
+| 7 | ~~Seed script~~ Skipped: the current products are test data | The database starts empty; real products are added from the admin side | none |
 | 8 | Swagger descriptions and full walkthrough | Every endpoint can be tried from `/api/docs` | `docs(back): document catalog endpoints` |
 
 ## Testing
