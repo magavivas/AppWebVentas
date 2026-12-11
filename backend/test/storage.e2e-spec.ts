@@ -86,6 +86,20 @@ describe('Storage (e2e)', () => {
     expect(storage.createUploadUrl).not.toHaveBeenCalled();
   });
 
+  it('gives the home banner its own folder', async () => {
+    const { body } = await upload({
+      purpose: 'home-banner',
+      contentType: 'image/png',
+    }).expect(201);
+
+    expect(body.path).toMatch(/^home\/[0-9a-f-]{36}\.png$/);
+    expect(product.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('asks for the product of a product image', async () => {
+    await upload({ contentType: 'image/png' }).expect(400);
+  });
+
   it('answers 404 for a product that does not exist', async () => {
     product.findUnique.mockResolvedValue(null);
 
