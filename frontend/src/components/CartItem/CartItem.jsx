@@ -1,41 +1,43 @@
 import { formatPrice } from "../../utils/formatPrice";
+import PhotoPlaceholder from "../PhotoPlaceholder/PhotoPlaceholder";
+import QuantitySelector from "../QuantitySelector/QuantitySelector";
 import "./CartItem.css";
 
-function CartItem({ item, onRemoveFromCart }) {
-  const subtotal = item.price * item.quantity;
-
+function CartItem({ item, onUpdateQuantity, onRemoveFromCart }) {
   return (
     <article className="cart-item">
-      {item.image ? (
-        <img className="cart-item__image" src={item.image} alt={item.name} />
-      ) : (
-        <div
-          className="cart-item__image"
-          role="img"
-          aria-label={`${item.name} (sin imagen)`}
-        />
-      )}
+      <div className="cart-item__photo">
+        {item.image ? (
+          <img src={item.image} alt="" />
+        ) : (
+          <PhotoPlaceholder label="Sin imagen" />
+        )}
+      </div>
 
-      <div className="cart-item__content">
+      <div>
         <h3>{item.name}</h3>
-
-        <p className="cart-item__detail">Talle: {item.size}</p>
-        <p className="cart-item__detail">Cantidad: {item.quantity}</p>
         <p className="cart-item__detail">
-          Precio unitario: {formatPrice(item.price)}
+          Talle {item.size} · {formatPrice(item.price)} c/u
         </p>
 
-        <div className="cart-item__footer">
-          <strong>{formatPrice(subtotal)}</strong>
-
-          <button
-            type="button"
-            onClick={() => onRemoveFromCart(item.productId, item.size)}
-            aria-label={`Eliminar ${item.name} talle ${item.size} del carrito`}
-          >
-            Eliminar
-          </button>
+        <div className="cart-item__row">
+          <QuantitySelector
+            quantity={item.quantity}
+            onChangeQuantity={(quantity) =>
+              onUpdateQuantity(item.productId, item.size, quantity)
+            }
+          />
+          <span>{formatPrice(item.price * item.quantity)}</span>
         </div>
+
+        <button
+          className="cart-item__remove"
+          type="button"
+          onClick={() => onRemoveFromCart(item.productId, item.size)}
+          aria-label={`Eliminar ${item.name} talle ${item.size} del carrito`}
+        >
+          Eliminar
+        </button>
       </div>
     </article>
   );

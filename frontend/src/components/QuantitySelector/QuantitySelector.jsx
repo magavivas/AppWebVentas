@@ -1,28 +1,24 @@
 import "./QuantitySelector.css";
 
-// the + button calls onChangeQuantity(quantity + 1)
+// There is no upper limit: stock is only informative.
 function QuantitySelector({ quantity, onChangeQuantity }) {
-  function decreaseQuantity() {
-    if (quantity > 1) {
-      onChangeQuantity(quantity - 1);
-    }
-  }
-
   return (
-    <div className="quantity-selector">
-      <p>Cantidad</p>
-
-      <div className="quantity-selector__control">
-        <button type="button" onClick={decreaseQuantity} aria-label="Restar una unidad">-</button>
-        <span aria-live="polite">{quantity}</span>
-        <button
-          type="button"
-          onClick={() => onChangeQuantity(quantity + 1)}
-          aria-label="Sumar una unidad"
-        >
-          +
-        </button>
-      </div>
+    <div className="quantity-selector" role="group" aria-label="Cantidad">
+      <button
+        type="button"
+        onClick={() => onChangeQuantity(Math.max(1, quantity - 1))}
+        aria-label="Restar una unidad"
+      >
+        −
+      </button>
+      <span aria-live="polite">{quantity}</span>
+      <button
+        type="button"
+        onClick={() => onChangeQuantity(quantity + 1)}
+        aria-label="Sumar una unidad"
+      >
+        +
+      </button>
     </div>
   );
 }

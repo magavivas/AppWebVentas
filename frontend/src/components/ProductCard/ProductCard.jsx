@@ -1,45 +1,35 @@
 import { Link } from "react-router-dom";
+import { isSoldOut } from "../../services/catalog";
 import { formatPrice } from "../../utils/formatPrice";
+import PhotoPlaceholder from "../PhotoPlaceholder/PhotoPlaceholder";
 import "./ProductCard.css";
 
-/* Expects a product shaped like:
-   product = {
-    id: 1,
-    name: "...",
-    price: ...
-    }
-    */
 function ProductCard({ product }) {
-  const mainImage = product.images[0];
+  const [mainImage, hoverImage] = product.images;
+  const soldOut = isSoldOut(product);
 
   return (
-    <article className="product-card">
-      <Link className="product-card__image-link" to={`/producto/${product.id}`}>
-        {mainImage ? (
-          <img
-            className="product-card__image"
-            src={mainImage}
-            alt={product.name}
-          />
-        ) : (
-          <div
-            className="product-card__image"
-            role="img"
-            aria-label={`${product.name} (sin imagen)`}
-          />
-        )}
+    <article className={`product-card ${soldOut ? "product-card--sold-out" : ""}`}>
+      <Link to={`/producto/${product.id}`}>
+        <div className="product-card__photo">
+          {mainImage ? (
+            <img src={mainImage} alt="" loading="lazy" />
+          ) : (
+            <PhotoPlaceholder label={`${product.name} (sin imagen)`} />
+          )}
+
+          {hoverImage && (
+            <img className="product-card__hover" src={hoverImage} alt="" loading="lazy" />
+          )}
+
+          {soldOut && <span className="product-card__badge">Sin stock</span>}
+        </div>
+
+        <div className="product-card__info">
+          <h3>{product.name}</h3>
+          <p>{formatPrice(product.price)}</p>
+        </div>
       </Link>
-
-      <div className="product-card__content">
-        <p className="product-card__category">{product.category}</p>
-
-        <h3 className="product-card__title">
-          <Link to={`/producto/${product.id}`}>{product.name}</Link>
-        </h3>
-
-        {/* formatPrice turns 25000 into $ 25.000 */}
-        <p className="product-card__price">{formatPrice(product.price)}</p>
-      </div>
     </article>
   );
 }

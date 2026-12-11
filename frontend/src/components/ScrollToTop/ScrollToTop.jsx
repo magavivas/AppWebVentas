@@ -1,14 +1,14 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-// Scrolls to the top on page changes (e.g. catalog to detail). It only reacts
-// to path changes: switching the category filter (?categoria=) keeps the scroll.
+// Scrolls to the top on page changes, including a change of category
+// (?categoria=), which is a different section of the store.
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [pathname]);
+  }, [pathname, search]);
 
   return null;
 }

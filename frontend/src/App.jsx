@@ -1,25 +1,34 @@
 import { useState } from "react";
-import {
-  Routes,
-  Route,
-  Navigate,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
+import CartDrawer from "./components/CartDrawer/CartDrawer";
+import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
-import SidebarMenu from "./components/SidebarMenu/SidebarMenu";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
+import SidebarMenu from "./components/SidebarMenu/SidebarMenu";
+import useCart from "./hooks/useCart";
+import Catalog from "./pages/Catalog/Catalog";
+import Help from "./pages/Help/Help";
 import Home from "./pages/Home/Home";
 import ProductDetail from "./pages/ProductDetail/ProductDetail";
-import Cart from "./pages/Cart/Cart";
-import useCart from "./hooks/useCart";
 import { getCategories } from "./services/catalog";
+import { normalizeText } from "./utils/normalizeText";
+import { categoryPath } from "./utils/storeLinks";
+
+// Links shared before the redesign looked like /?categoria=Jeans.
+function HomeRoute() {
+  const [searchParams] = useSearchParams();
+  const category = searchParams.get("categoria");
+
+  return category ? (
+    <Navigate to={categoryPath(encodeURIComponent(normalizeText(category)))} replace />
+  ) : (
+    <Home />
+  );
+}
 
 function App() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const location = useLocation();
-  const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   const {
     cartItems,
@@ -27,23 +36,14 @@ function App() {
     cartItemsCount,
     addToCart,
     removeFromCart,
+    updateQuantity,
     clearCart,
   } = useCart();
 
-  const categories = getCategories();
-
-  function handleSearchChange(event) {
-    setSearchTerm(event.target.value);
-  }
-
-  // Searching from another page (detail, cart) goes back to the catalog
-  // so the results are visible.
-  function handleSearchSubmit(event) {
-    event.preventDefault();
-
-    if (location.pathname !== "/") {
-      navigate("/");
-    }
+  // The cart opens to confirm what was just added.
+  function handleAddToCart(item) {
+    addToCart(item);
+    setIsCartOpen(true);
   }
 
   return (
@@ -51,43 +51,44 @@ function App() {
       <ScrollToTop />
 
       <Navbar
-        searchTerm={searchTerm}
-        onSearchChange={handleSearchChange}
-        onSearchSubmit={handleSearchSubmit}
         cartItemsCount={cartItemsCount}
-        onOpenMenu={() => setIsOpen(true)}
+        onOpenMenu={() => setIsMenuOpen(true)}
+        onOpenCart={() => setIsCartOpen(true)}
       />
 
       <SidebarMenu
-        isOpen={isOpen}
-        onClose={() => setIsOpen(false)}
-        categories={categories}
+        isOpen={isMenuOpen}
+        onClose={() => setIsMenuOpen(false)}
+        categories={getCategories()}
+      />
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+        cartItems={cartItems}
+        cartTotal={cartTotal}
+        cartItemsCount={cartItemsCount}
+        onUpdateQuantity={updateQuantity}
+        onRemoveFromCart={removeFromCart}
+        onClearCart={clearCart}
       />
 
       <Routes>
+        <Route path="/" element={<HomeRoute />} />
         {/* The selected category lives in the URL (?categoria=) */}
-        <Route path="/" element={<Home searchTerm={searchTerm} />} />
-
+        <Route path="/tienda" element={<Catalog />} />
+        <Route path="/novedades" element={<Catalog onlyNew />} />
         <Route
           path="/producto/:id"
-          element={<ProductDetail onAddToCart={addToCart} />}
+          element={<ProductDetail onAddToCart={handleAddToCart} />}
         />
-
-        <Route
-          path="/carrito"
-          element={
-            <Cart
-              cartItems={cartItems}
-              cartTotal={cartTotal}
-              onRemoveFromCart={removeFromCart}
-              onClearCart={clearCart}
-            />
-          }
-        />
+        <Route path="/ayuda" element={<Help />} />
 
         {/* Unknown addresses redirect home instead of showing an empty page. */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+
+      <Footer />
     </>
   );
 }

@@ -1,35 +1,40 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import PhotoPlaceholder from "../PhotoPlaceholder/PhotoPlaceholder";
 import "./ProductGallery.css";
 
+// Thumbnails on large screens, swipe with dots on phones.
 function ProductGallery({ images = [], productName }) {
-  // Clicking another thumbnail changes the main image.
-  // The index is stored (not the path) so repeated images still work.
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const trackRef = useRef(null);
 
   if (images.length === 0) {
     return (
-      <section className="product-gallery">
-        <div
-          className="product-gallery__main"
-          role="img"
-          aria-label={`${productName} (sin imagen)`}
-        />
-      </section>
+      <div className="gallery">
+        <div className="gallery__slide gallery__slide--empty">
+          <PhotoPlaceholder label={`${productName} (sin imagen)`} />
+        </div>
+      </div>
     );
   }
 
-  const selectedImage = images[selectedIndex] ?? images[0];
+  function showImage(index) {
+    const track = trackRef.current;
+    track.scrollTo({ left: index * track.clientWidth });
+  }
+
+  function handleScroll() {
+    const track = trackRef.current;
+    setSelectedIndex(Math.round(track.scrollLeft / track.clientWidth));
+  }
 
   return (
-    <section className="product-gallery">
-      <img className="product-gallery__main" src={selectedImage} alt={productName} />
-
-      <div className="product-gallery__thumbs">
+    <div className="gallery gallery--with-thumbs">
+      <div className="gallery__thumbs">
         {images.map((image, index) => (
           <button
             key={`${image}-${index}`}
             type="button"
-            onClick={() => setSelectedIndex(index)}
+            onClick={() => showImage(index)}
             aria-label={`Ver imagen ${index + 1} de ${images.length}`}
             aria-pressed={index === selectedIndex}
           >
@@ -37,7 +42,24 @@ function ProductGallery({ images = [], productName }) {
           </button>
         ))}
       </div>
-    </section>
+
+      <div className="gallery__track" ref={trackRef} onScroll={handleScroll}>
+        {images.map((image, index) => (
+          <img
+            key={`${image}-${index}`}
+            className="gallery__slide"
+            src={image}
+            alt={index === 0 ? productName : ""}
+          />
+        ))}
+      </div>
+
+      <div className="gallery__dots" aria-hidden="true">
+        {images.map((image, index) => (
+          <i key={`${image}-${index}`} data-active={index === selectedIndex} />
+        ))}
+      </div>
+    </div>
   );
 }
 

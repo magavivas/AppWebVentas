@@ -1,64 +1,53 @@
-import { useSearchParams } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Categories from "../../components/Categories/Categories";
-import ProductCatalog from "../../components/ProductCatalog/ProductCatalog";
-import { getCategories, getProducts } from "../../services/catalog";
+import PhotoPlaceholder from "../../components/PhotoPlaceholder/PhotoPlaceholder";
+import ProductRail from "../../components/ProductRail/ProductRail";
+import { EDITORIAL, HOME_BANNER } from "../../config/store";
+import { getCategories, getNewProducts } from "../../services/catalog";
+import { bannerPath } from "../../utils/storeLinks";
 import "./Home.css";
 
-const ALL_CATEGORIES = "Todas";
-
-// searchTerm: text typed by the user
-function Home({ searchTerm }) {
-  // The selected category is stored in the URL (?categoria=Jeans), so the
-  // filter, the active button and shared links always match.
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const products = getProducts();
-  const categories = getCategories();
-
-  // An unknown category in the URL shows everything.
-  const categoryFromUrl = searchParams.get("categoria");
-  const activeCategory = categories.includes(categoryFromUrl)
-    ? categoryFromUrl
-    : ALL_CATEGORIES;
-
-  function handleSelectCategory(category) {
-    setSearchParams((currentParams) => {
-      const nextParams = new URLSearchParams(currentParams);
-
-      if (category === ALL_CATEGORIES) {
-        nextParams.delete("categoria");
-      } else {
-        nextParams.set("categoria", category);
-      }
-
-      return nextParams;
-    });
-  }
-
-  const normalizedSearch = searchTerm.trim().toLowerCase();
-
-  const filteredProducts = products.filter((product) => {
-    // filter by search text
-    const matchesSearch = product.name
-      .toLowerCase()
-      .includes(normalizedSearch);
-
-    // filter by selected category
-    const matchesCategory =
-      activeCategory === ALL_CATEGORIES || product.category === activeCategory;
-
-    return matchesSearch && matchesCategory;
-  });
-
+function Home() {
   return (
-    <main className="home">
-      <Categories
-        categories={categories}
-        selectedCategory={activeCategory}
-        onSelectCategory={handleSelectCategory}
-      />
+    <main>
+      <section className={`banner ${HOME_BANNER.image ? "banner--photo" : ""}`}>
+        {HOME_BANNER.image && <img src={HOME_BANNER.image} alt="" />}
 
-      <ProductCatalog products={filteredProducts} />
+        <div className="banner__text">
+          <h1>{HOME_BANNER.title}</h1>
+          <Link className="outline-link" to={bannerPath(HOME_BANNER.linkTarget)}>
+            {HOME_BANNER.linkText}
+          </Link>
+        </div>
+      </section>
+
+      <h2 className="section-title">Novedades</h2>
+      <ProductRail products={getNewProducts()} label="Novedades" />
+      <div className="home__more">
+        <Link to="/novedades">Ver todas las novedades</Link>
+      </div>
+
+      <Categories categories={getCategories()} />
+
+      <section className="editorial">
+        <div className="editorial__photo">
+          {EDITORIAL.image ? (
+            <img src={EDITORIAL.image} alt="" loading="lazy" />
+          ) : (
+            <PhotoPlaceholder label="Foto pendiente" />
+          )}
+        </div>
+
+        <div className="editorial__text">
+          <h2>
+            {EDITORIAL.title} <em>{EDITORIAL.highlight}</em>
+          </h2>
+          <p>{EDITORIAL.text}</p>
+          <Link className="outline-link" to="/tienda">
+            {EDITORIAL.linkText}
+          </Link>
+        </div>
+      </section>
     </main>
   );
 }

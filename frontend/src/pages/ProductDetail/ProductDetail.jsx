@@ -1,10 +1,20 @@
+import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useState } from "react";
-import { getProductById } from "../../services/catalog";
-import { formatPrice } from "../../utils/formatPrice";
+import Icon from "../../components/Icon/Icon";
 import ProductGallery from "../../components/ProductGallery/ProductGallery";
-import SizeSelector from "../../components/SizeSelector/SizeSelector";
+import ProductRail from "../../components/ProductRail/ProductRail";
 import QuantitySelector from "../../components/QuantitySelector/QuantitySelector";
+import SizeSelector from "../../components/SizeSelector/SizeSelector";
+import { buildWhatsAppUrl } from "../../config/store";
+import {
+  getCategory,
+  getProductById,
+  getSimilarProducts,
+  isSoldOut,
+} from "../../services/catalog";
+import { formatPrice } from "../../utils/formatPrice";
+import { categoryPath } from "../../utils/storeLinks";
+import SizeGuide from "./SizeGuide";
 import "./ProductDetail.css";
 
 function ProductDetail({ onAddToCart }) {
@@ -13,9 +23,11 @@ function ProductDetail({ onAddToCart }) {
 
   if (!product) {
     return (
-      <main className="product-detail product-detail--empty">
+      <main className="product-detail__missing">
         <h1>Producto no encontrado</h1>
-        <Link to="/">Volver al inicio</Link>
+        <Link className="button" to="/tienda">
+          Ir a la tienda
+        </Link>
       </main>
     );
   }
@@ -32,29 +44,29 @@ function ProductDetail({ onAddToCart }) {
 }
 
 function ProductDetailContent({ product, onAddToCart }) {
-  // selected size
-  const [selectedSize, setSelectedSize] = useState("");
-  // selected quantity
+  // A single size in stock comes already selected.
+  const onlySize =
+    product.variants.length === 1 && product.variants[0].stock > 0
+      ? product.variants[0].size
+      : "";
+
+  const [selectedSize, setSelectedSize] = useState(onlySize);
   const [quantity, setQuantity] = useState(1);
-  // message for the user: { type: "error" | "success", text }
-  const [feedback, setFeedback] = useState(null);
+  const [showSizeError, setShowSizeError] = useState(false);
+  const sizeRef = useRef(null);
+
+  const soldOut = isSoldOut(product);
+  const category = getCategory(product.category);
 
   function handleSelectSize(size) {
     setSelectedSize(size);
-    setFeedback(null);
-  }
-
-  function handleChangeQuantity(newQuantity) {
-    setQuantity(newQuantity);
-    setFeedback(null);
+    setShowSizeError(false);
   }
 
   function handleAddToCart() {
     if (!selectedSize) {
-      setFeedback({
-        type: "error",
-        text: "Elegí un talle antes de agregar el producto.",
-      });
+      setShowSizeError(true);
+      sizeRef.current.scrollIntoView({ block: "center" });
       return;
     }
 
@@ -66,52 +78,110 @@ function ProductDetailContent({ product, onAddToCart }) {
       size: selectedSize,
       quantity,
     });
-
-    setFeedback({
-      type: "success",
-      text: `Agregaste ${quantity} ${quantity === 1 ? "unidad" : "unidades"} (talle ${selectedSize}) al carrito.`,
-    });
   }
+
+  const consultMessage = `Hola! Quería consultar por ${product.name}${
+    selectedSize ? ` en talle ${selectedSize}` : ""
+  }.`;
 
   return (
     <main className="product-detail">
-      <ProductGallery images={product.images} productName={product.name} />
+      <p className="wrap breadcrumb product-detail__breadcrumb">
+        <Link to="/">Inicio</Link> /{" "}
+        <Link to={categoryPath(category.slug)}>{category.name}</Link> / {product.name}
+      </p>
 
-      <section className="product-detail__info">
-        <p className="product-detail__category">{product.category}</p>
-        <h1>{product.name}</h1>
-        <p className="product-detail__price">{formatPrice(product.price)}</p>
-        <p className="product-detail__description">{product.description}</p>
+      <div className="wrap product-detail__main">
+        <ProductGallery images={product.images} productName={product.name} />
 
-        <SizeSelector
-          sizes={product.sizes} // available sizes
-          selectedSize={selectedSize} // current value
-          onSelectSize={handleSelectSize} // updates the value
+        <section className="product-detail__info">
+          <h1>{product.name}</h1>
+          <p className="product-detail__price">{formatPrice(product.price)}</p>
+
+          {product.color && (
+            <p className="product-detail__color">
+              Color <span>{product.color}</span>
+            </p>
+          )}
+
+          <div ref={sizeRef}>
+            <SizeSelector
+              variants={product.variants}
+              selectedSize={selectedSize}
+              onSelectSize={handleSelectSize}
+            />
+          </div>
+
+          <div className="product-detail__buy">
+            <QuantitySelector quantity={quantity} onChangeQuantity={setQuantity} />
+            <button
+              className="button"
+              type="button"
+              onClick={handleAddToCart}
+              disabled={soldOut}
+            >
+              {soldOut ? "Sin stock" : "Agregar al carrito"}
+            </button>
+          </div>
+
+          {showSizeError ? (
+            <p className="product-detail__hint product-detail__hint--error" role="alert">
+              Elegí un talle para continuar
+            </p>
+          ) : (
+            selectedSize && (
+              <p className="product-detail__hint">
+                Subtotal {formatPrice(product.price * quantity)}
+              </p>
+            )
+          )}
+
+          <a
+            className="button button--outline"
+            href={buildWhatsAppUrl(consultMessage)}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <Icon name="chat" />
+            Consultar por WhatsApp
+          </a>
+
+          <div className="accordion">
+            <details open>
+              <summary>Descripción</summary>
+              <p>{product.description}</p>
+            </details>
+            <details>
+              <summary>Guía de talles</summary>
+              <SizeGuide />
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <h2 className="section-title">Productos similares</h2>
+      <div className="product-detail__similar">
+        <ProductRail
+          products={getSimilarProducts(product)}
+          label="Productos similares"
         />
+      </div>
 
-        <QuantitySelector
-          quantity={quantity}
-          onChangeQuantity={handleChangeQuantity}
-        />
-
+      {/* Phones keep the buy button always at hand. */}
+      <div className="product-detail__sticky">
+        <div>
+          <b>{formatPrice(product.price)}</b>
+          <small>{selectedSize ? `Talle ${selectedSize}` : "Elegí talle"}</small>
+        </div>
         <button
-          className="product-detail__button"
+          className="button"
           type="button"
           onClick={handleAddToCart}
+          disabled={soldOut}
         >
-          Agregar al carrito
+          {soldOut ? "Sin stock" : "Agregar"}
         </button>
-
-        {feedback && (
-          <p
-            className={`product-detail__feedback product-detail__feedback--${feedback.type}`}
-            role={feedback.type === "error" ? "alert" : "status"}
-          >
-            {feedback.text}{" "}
-            {feedback.type === "success" && <Link to="/carrito">Ver carrito</Link>}
-          </p>
-        )}
-      </section>
+      </div>
     </main>
   );
 }

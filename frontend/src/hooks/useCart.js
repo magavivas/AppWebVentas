@@ -25,7 +25,9 @@ function isValidCartItem(item) {
 // Cleans whatever comes from localStorage: drops invalid entries, keeps only
 // known fields and merges repeated lines (same product and size).
 function normalizeCartItems(items) {
-  return items.filter(isValidCartItem).reduce((result, item) => {
+  return items.filter(isValidCartItem).reduce((result, savedItem) => {
+    // Sizes used to be saved as numbers; they are text now.
+    const item = { ...savedItem, size: String(savedItem.size) };
     const existingItem = result.find((current) =>
       isSameLine(current, item.productId, item.size)
     );
@@ -125,6 +127,16 @@ function useCart() {
     );
   }
 
+  function updateQuantity(productId, size, quantity) {
+    setCartItems((currentItems) =>
+      currentItems.map((item) =>
+        isSameLine(item, productId, size)
+          ? { ...item, quantity: Math.max(1, quantity) }
+          : item
+      )
+    );
+  }
+
   function clearCart() {
     setCartItems([]);
   }
@@ -147,6 +159,7 @@ function useCart() {
     cartItemsCount,
     addToCart,
     removeFromCart,
+    updateQuantity,
     clearCart,
   };
 }

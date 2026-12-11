@@ -1,37 +1,19 @@
+import { Link } from "react-router-dom";
+import { categoryPath } from "../../utils/storeLinks";
 import "./Categories.css";
 
-function Categories({
-  categories = [],
-  selectedCategory = "Todas",
-  onSelectCategory,
-}) {
-  const categoriesList = ["Todas", ...categories];
-
+function Categories({ categories = [] }) {
   return (
-    <section className="categories" aria-label="Categorías de productos">
-      <div className="categories__header">
-        <h2>Categorías</h2>
-      </div>
+    <section className="categories">
+      <h2 className="section-title">Categorías</h2>
 
-      <div className="categories__list">
-        {categoriesList.map((category) => {
-          const isActive = category === selectedCategory;
-
-          return (
-            <button
-              key={category}
-              className={`categories__button ${
-                isActive ? "categories__button--active" : ""
-              }`}
-              type="button"
-              onClick={() => onSelectCategory(category)}
-              aria-pressed={isActive}
-            >
-              {category}
-            </button>
-          );
-        })}
-      </div>
+      <nav className="categories__list" aria-label="Categorías">
+        {categories.map((category) => (
+          <Link key={category.slug} to={categoryPath(category.slug)}>
+            {category.name}
+          </Link>
+        ))}
+      </nav>
     </section>
   );
 }
