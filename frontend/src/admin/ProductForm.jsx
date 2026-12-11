@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { readForm, toFormValues } from "./productRules";
+import { saveProduct } from "./saveProduct";
 import ProductPhotos from "./ProductPhotos";
 import ProductStatus from "./ProductStatus";
 import SizesField from "./SizesField";
@@ -41,15 +42,8 @@ function ProductForm({ product, categories, justSaved = false }) {
     if (form.error) return;
 
     setIsSaving(true);
-    let id = productId;
     try {
-      if (id) {
-        await api.patch(`/products/${id}`, form.product);
-      } else {
-        id = (await api.post("/products", form.product)).id;
-        setProductId(id);
-      }
-      await api.patch(`/products/${id}/variants`, { variants: form.variants });
+      const id = await saveProduct(api, productId, form, setProductId);
 
       if (!product) {
         navigate(`/admin/productos/${id}`, {
