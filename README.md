@@ -6,7 +6,7 @@ use the same API.
 
 | Folder | Contents |
 |---|---|
-| [`frontend/`](frontend/) | React + Vite store, deployed on Vercel |
+| [`frontend/`](frontend/) | React + Vite store, published on Cloudflare |
 | [`backend/`](backend/) | NestJS + Prisma API, see its [README](backend/README.md) |
 | [`docs/`](docs/) | Conventions, data model and plans |
 
@@ -68,6 +68,7 @@ The store shows its changes the next time it is loaded.
 ## Documentation
 
 - [Conventions](docs/Conventions.md): language, commits and branches.
+- [Publishing the store](docs/Deployment.md): migrations, API and site, step by step.
 - [Data model and API contract](docs/Data_Model.md)
 - [Sprint 2 plan](docs/Sprint_2_Plan.md)
 - [Sprint 3 plan](docs/Sprint_3_Plan.md)

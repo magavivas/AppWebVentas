@@ -87,4 +87,5 @@ a photo, publishes a test product and removes it afterwards.
 Variables: those of `.env.example` except `PORT`, which the host sets, and
 `DIRECT_URL`, only used by migrations; plus `NODE_ENV=production`, which hides
 the API docs. With it, `npm ci` skips the build tools unless `--include=dev` is
-given. Migrations are applied from a computer with `npm run db:deploy`.
+given. Migrations are applied from a computer with `npm run db:deploy`. The full
+sequence is in [Publishing the store](../docs/Deployment.md).
