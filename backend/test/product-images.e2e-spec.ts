@@ -20,6 +20,7 @@ const record = {
   id: ID,
   name: 'Jean',
   description: '',
+  color: '',
   price: 100,
   status: 'DRAFT',
   category: { id: ID, name: 'Jeans', slug: 'jeans' },

@@ -20,6 +20,7 @@ export function toProductResponse(
     name: product.name,
     description: product.description,
     price: product.price,
+    color: product.color,
     category: product.category,
     images: product.images.map((image) => ({
       id: image.id,

@@ -17,6 +17,7 @@ const record = {
   id: ID,
   name: 'Jean',
   description: '',
+  color: '',
   price: 2500000,
   categoryId: CATEGORY_ID,
   status: 'DRAFT',
@@ -101,6 +102,34 @@ describe('Products admin (e2e)', () => {
       .get('/api/v1/admin/products')
       .set('Authorization', `Bearer ${await auth.sign({ sub: 'someone' })}`)
       .expect(403);
+  });
+
+  it('saves the color trimmed, and an empty one removes it', async () => {
+    product.create.mockResolvedValue(record);
+    product.update.mockResolvedValue(record);
+
+    await http()
+      .post('/api/v1/products')
+      .send({ ...valid, color: '  Celeste ' })
+      .expect(201);
+    expect(product.create.mock.calls[0][0].data.color).toBe('Celeste');
+
+    await http()
+      .patch(`/api/v1/products/${ID}`)
+      .send({ color: '' })
+      .expect(200);
+    expect(product.update.mock.calls[0][0].data).toEqual({ color: '' });
+  });
+
+  it('rejects a color that is too long or null', async () => {
+    await http()
+      .post('/api/v1/products')
+      .send({ ...valid, color: 'a'.repeat(41) })
+      .expect(400);
+    await http()
+      .patch(`/api/v1/products/${ID}`)
+      .send({ color: null })
+      .expect(400);
   });
 
   it('lists with filters, order and pages', async () => {

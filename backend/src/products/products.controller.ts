@@ -49,7 +49,7 @@ export class AdminProductsController {
   }
 
   @Patch('products/:id')
-  @ApiOperation({ summary: 'Edit name, description, price or category' })
+  @ApiOperation({ summary: 'Edit name, description, color, price or category' })
   @ApiResponses(200, 400, 401, 403, 404, 409)
   update(
     @Param('id', ParseUUIDPipe) id: string,

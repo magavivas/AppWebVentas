@@ -28,6 +28,13 @@ export class CreateProductDto {
   @MaxLength(2000)
   description?: string;
 
+  @ApiPropertyOptional({ example: 'Celeste', maxLength: 40 })
+  @CanBeOmitted()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  color?: string;
+
   @ApiProperty({ example: 2500000, description: 'Cents: 2500000 = $ 25.000' })
   @IsInt()
   @Min(0)
@@ -54,6 +61,13 @@ export class UpdateProductDto {
   @IsString()
   @MaxLength(2000)
   description?: string;
+
+  @ApiPropertyOptional({ maxLength: 40, description: 'Empty removes it' })
+  @CanBeOmitted()
+  @Trim()
+  @IsString()
+  @MaxLength(40)
+  color?: string;
 
   @ApiPropertyOptional({ description: 'Cents' })
   @CanBeOmitted()

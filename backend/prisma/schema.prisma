@@ -33,6 +33,8 @@ model Product {
   id          String           @id @default(uuid()) @db.Uuid
   name        String           @db.VarChar(120)
   description String           @default("") @db.VarChar(2000)
+  // One per product; the same garment in two colors is two products
+  color       String           @default("") @db.VarChar(40)
   // Price in cents
   price       Int
   categoryId  String           @db.Uuid
