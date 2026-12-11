@@ -6,7 +6,7 @@ NestJS + Prisma + PostgreSQL (Supabase). See `../docs/Data_Model.md`.
 
 ```
 npm install
-cp .env.example .env     # then fill in the database URLs
+cp .env.example .env     # then fill in the values
 npm run db:deploy        # apply migrations
 npm run start:dev
 ```
@@ -16,8 +16,11 @@ npm run start:dev
 
 ## Admin routes
 
-There is no login yet. To use the admin endpoints on your computer, set
-`ALLOW_UNPROTECTED_ADMIN=true` in `.env`. Never set it on a server.
+They need a Supabase Auth token of the administrator, sent as
+`Authorization: Bearer <token>`. The token is checked against `SUPABASE_URL` and
+`ADMIN_USER_ID`: without them the admin routes stay closed.
+
+Without a token the API answers 401, and 403 to any other user.
 
 ## Try the catalog
 

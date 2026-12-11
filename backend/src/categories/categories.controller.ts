@@ -11,7 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../common/admin.guard.js';
+import { AdminGuard } from '../auth/admin.guard.js';
 import { ApiResponses } from '../common/api-responses.js';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto, UpdateCategoryDto } from './dto/category.dto.js';
@@ -31,7 +31,7 @@ export class CategoriesController {
   @UseGuards(AdminGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'All categories with their product count' })
-  @ApiResponses(200, 403)
+  @ApiResponses(200, 401, 403)
   findAll() {
     return this.categories.findAll();
   }
@@ -40,7 +40,7 @@ export class CategoriesController {
   @UseGuards(AdminGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a category' })
-  @ApiResponses(201, 400, 403, 409)
+  @ApiResponses(201, 400, 401, 403, 409)
   create(@Body() dto: CreateCategoryDto) {
     return this.categories.create(dto);
   }
@@ -49,7 +49,7 @@ export class CategoriesController {
   @UseGuards(AdminGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Rename, reorder, activate or deactivate' })
-  @ApiResponses(200, 400, 403, 404, 409)
+  @ApiResponses(200, 400, 401, 403, 404, 409)
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateCategoryDto,
@@ -62,7 +62,7 @@ export class CategoriesController {
   @ApiBearerAuth()
   @HttpCode(204)
   @ApiOperation({ summary: 'Delete a category without products' })
-  @ApiResponses(204, 400, 403, 404, 409)
+  @ApiResponses(204, 400, 401, 403, 404, 409)
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.categories.remove(id);
   }

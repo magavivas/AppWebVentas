@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { AdminGuard } from '../common/admin.guard.js';
+import { AdminGuard } from '../auth/admin.guard.js';
 import { ApiResponses } from '../common/api-responses.js';
 import { AdminProductQueryDto } from './dto/product-query.dto.js';
 import { CreateProductDto, UpdateProductDto } from './dto/product.dto.js';
@@ -29,28 +29,28 @@ export class AdminProductsController {
 
   @Get('admin/products')
   @ApiOperation({ summary: 'All products, in any status' })
-  @ApiResponses(200, 400, 403)
+  @ApiResponses(200, 400, 401, 403)
   findAll(@Query() query: AdminProductQueryDto) {
     return this.products.findAll(query);
   }
 
   @Get('admin/products/:id')
   @ApiOperation({ summary: 'Product detail, in any status' })
-  @ApiResponses(200, 400, 403, 404)
+  @ApiResponses(200, 400, 401, 403, 404)
   findOne(@Param('id', ParseUUIDPipe) id: string) {
     return this.products.findOne(id);
   }
 
   @Post('products')
   @ApiOperation({ summary: 'Create a product (as DRAFT)' })
-  @ApiResponses(201, 400, 403)
+  @ApiResponses(201, 400, 401, 403)
   create(@Body() dto: CreateProductDto) {
     return this.products.create(dto);
   }
 
   @Patch('products/:id')
   @ApiOperation({ summary: 'Edit name, description, price or category' })
-  @ApiResponses(200, 400, 403, 404, 409)
+  @ApiResponses(200, 400, 401, 403, 404, 409)
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateProductDto,
@@ -60,7 +60,7 @@ export class AdminProductsController {
 
   @Patch('products/:id/status')
   @ApiOperation({ summary: 'Publish, hide or archive' })
-  @ApiResponses(200, 400, 403, 404, 409)
+  @ApiResponses(200, 400, 401, 403, 404, 409)
   changeStatus(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ChangeStatusDto,
@@ -70,7 +70,7 @@ export class AdminProductsController {
 
   @Patch('products/:id/variants')
   @ApiOperation({ summary: 'Replace the list of sizes and stock' })
-  @ApiResponses(200, 400, 403, 404, 409)
+  @ApiResponses(200, 400, 401, 403, 404, 409)
   replaceVariants(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ReplaceVariantsDto,
@@ -81,7 +81,7 @@ export class AdminProductsController {
   @Delete('products/:id')
   @HttpCode(204)
   @ApiOperation({ summary: 'Delete a draft' })
-  @ApiResponses(204, 400, 403, 404, 409)
+  @ApiResponses(204, 400, 401, 403, 404, 409)
   remove(@Param('id', ParseUUIDPipe) id: string) {
     return this.products.remove(id);
   }

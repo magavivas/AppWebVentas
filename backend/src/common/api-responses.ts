@@ -7,7 +7,8 @@ const DESCRIPTIONS = {
   201: 'Created',
   204: 'Deleted',
   400: 'Invalid data or id',
-  403: 'Admin access is not available',
+  401: 'Missing or invalid token',
+  403: 'Not the administrator',
   404: 'Not found',
   409: 'Conflict: duplicate name or a business rule not met',
 } as const;

@@ -1,9 +1,6 @@
-import { ForbiddenException } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { Prisma } from '../generated/prisma/client.js';
-import { AdminGuard } from './admin.guard.js';
 import { PaginationQueryDto, toSkipTake } from './pagination.js';
 import { toHttpException } from './prisma-exception.filter.js';
 import { slugify } from './slugify.js';
@@ -47,26 +44,5 @@ describe('database errors', () => {
     expect(toHttpException(error('P2002'))?.getStatus()).toBe(409);
     expect(toHttpException(error('P2025'))?.getStatus()).toBe(404);
     expect(toHttpException(error('P9999'))).toBeNull();
-  });
-});
-
-describe('AdminGuard', () => {
-  const guard = (env: Record<string, string>) =>
-    new AdminGuard({
-      get: (key: string) => env[key],
-    } as unknown as ConfigService);
-
-  it('is closed by default and always in production', () => {
-    expect(() => guard({}).canActivate()).toThrow(ForbiddenException);
-    expect(() =>
-      guard({
-        ALLOW_UNPROTECTED_ADMIN: 'true',
-        NODE_ENV: 'production',
-      }).canActivate(),
-    ).toThrow(ForbiddenException);
-  });
-
-  it('opens only when explicitly allowed', () => {
-    expect(guard({ ALLOW_UNPROTECTED_ADMIN: 'true' }).canActivate()).toBe(true);
   });
 });

@@ -5,8 +5,11 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/app.setup.js';
+import { TOKEN_KEYS } from '../src/auth/token-keys.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 import { Prisma } from '../src/generated/prisma/client.js';
+
+import { AUTH_ENV, createTestAuth } from './support/auth.js';
 
 const ID = '3f0c8f52-0d3a-4a53-9a0e-0d5f5b7f1a11';
 
@@ -22,14 +25,25 @@ describe('Categories (e2e)', () => {
     delete: vi.fn(),
   };
 
-  const http = () => request(app.getHttpServer());
+  let auth: Awaited<ReturnType<typeof createTestAuth>>;
+  let token: string;
+
+  const anonymous = () => request(app.getHttpServer());
+  // Requests of the logged in administrator
+  const http = () =>
+    request.agent(app.getHttpServer()).set('Authorization', `Bearer ${token}`);
 
   beforeAll(async () => {
+    auth = await createTestAuth();
+    token = await auth.sign();
+
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue({ category })
       .overrideProvider(ConfigService)
       .useValue({ get: (key: string) => env[key] })
+      .overrideProvider(TOKEN_KEYS)
+      .useValue(auth.keys)
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -43,25 +57,32 @@ describe('Categories (e2e)', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    env.ALLOW_UNPROTECTED_ADMIN = 'true';
+    Object.assign(env, AUTH_ENV);
   });
 
   it('lists only active categories to the public, without a login', async () => {
-    delete env.ALLOW_UNPROTECTED_ADMIN;
     category.findMany.mockResolvedValue([]);
 
     await http().get('/api/v1/categories').expect(200, []);
     expect(category.findMany.mock.calls[0][0].where).toEqual({ active: true });
   });
 
-  it('blocks every admin route when access is not allowed', async () => {
-    delete env.ALLOW_UNPROTECTED_ADMIN;
-
-    await http().get('/api/v1/admin/categories').expect(403);
-    await http().post('/api/v1/categories').send({ name: 'A' }).expect(403);
-    await http().patch(`/api/v1/categories/${ID}`).send({}).expect(403);
-    await http().delete(`/api/v1/categories/${ID}`).expect(403);
+  it('answers 401 to every admin route without a token', async () => {
+    await anonymous().get('/api/v1/admin/categories').expect(401);
+    await anonymous()
+      .post('/api/v1/categories')
+      .send({ name: 'A' })
+      .expect(401);
+    await anonymous().patch(`/api/v1/categories/${ID}`).send({}).expect(401);
+    await anonymous().delete(`/api/v1/categories/${ID}`).expect(401);
     expect(category.create).not.toHaveBeenCalled();
+  });
+
+  it('answers 403 to a user who is not the administrator', async () => {
+    await anonymous()
+      .get('/api/v1/admin/categories')
+      .set('Authorization', `Bearer ${await auth.sign({ sub: 'someone' })}`)
+      .expect(403);
   });
 
   it('returns the product count to the admin', async () => {

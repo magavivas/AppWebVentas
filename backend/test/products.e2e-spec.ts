@@ -5,7 +5,10 @@ import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/app.setup.js';
+import { TOKEN_KEYS } from '../src/auth/token-keys.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+
+import { AUTH_ENV, createTestAuth } from './support/auth.js';
 
 const ID = '3f0c8f52-0d3a-4a53-9a0e-0d5f5b7f1a11';
 const CATEGORY_ID = '9b2d7c1e-5f4a-4b8e-8c3d-1a2b3c4d5e6f';
@@ -37,14 +40,25 @@ describe('Products admin (e2e)', () => {
   };
   const category = { findUnique: vi.fn() };
 
-  const http = () => request(app.getHttpServer());
+  let auth: Awaited<ReturnType<typeof createTestAuth>>;
+  let token: string;
+
+  const anonymous = () => request(app.getHttpServer());
+  // Requests of the logged in administrator
+  const http = () =>
+    request.agent(app.getHttpServer()).set('Authorization', `Bearer ${token}`);
 
   beforeAll(async () => {
+    auth = await createTestAuth();
+    token = await auth.sign();
+
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(PrismaService)
       .useValue({ product, category })
       .overrideProvider(ConfigService)
       .useValue({ get: (key: string) => env[key] })
+      .overrideProvider(TOKEN_KEYS)
+      .useValue(auth.keys)
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -58,23 +72,31 @@ describe('Products admin (e2e)', () => {
 
   beforeEach(() => {
     vi.resetAllMocks();
-    env.ALLOW_UNPROTECTED_ADMIN = 'true';
+    Object.assign(env, AUTH_ENV);
     category.findUnique.mockResolvedValue({ id: CATEGORY_ID });
   });
 
-  it('blocks every route when admin access is not allowed', async () => {
-    delete env.ALLOW_UNPROTECTED_ADMIN;
-
-    await http().get('/api/v1/admin/products').expect(403);
-    await http().get(`/api/v1/admin/products/${ID}`).expect(403);
-    await http().post('/api/v1/products').send(valid).expect(403);
-    await http().patch(`/api/v1/products/${ID}`).send({}).expect(403);
-    await http().delete(`/api/v1/products/${ID}`).expect(403);
-    await http()
+  it('answers 401 to every admin route without a token', async () => {
+    await anonymous().get('/api/v1/admin/products').expect(401);
+    await anonymous().get(`/api/v1/admin/products/${ID}`).expect(401);
+    await anonymous().post('/api/v1/products').send(valid).expect(401);
+    await anonymous().patch(`/api/v1/products/${ID}`).send({}).expect(401);
+    await anonymous().delete(`/api/v1/products/${ID}`).expect(401);
+    await anonymous()
       .patch(`/api/v1/products/${ID}/variants`)
       .send({ variants: [] })
+      .expect(401);
+    await anonymous()
+      .patch(`/api/v1/products/${ID}/status`)
+      .send({})
+      .expect(401);
+  });
+
+  it('answers 403 to a user who is not the administrator', async () => {
+    await anonymous()
+      .get('/api/v1/admin/products')
+      .set('Authorization', `Bearer ${await auth.sign({ sub: 'someone' })}`)
       .expect(403);
-    await http().patch(`/api/v1/products/${ID}/status`).send({}).expect(403);
   });
 
   it('lists with filters, order and pages', async () => {

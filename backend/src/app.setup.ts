@@ -33,7 +33,7 @@ export function setupApp(app: INestApplication) {
     .setDescription(
       [
         'Prices are integers in cents: 2500000 = $ 25.000.',
-        'Admin endpoints only work on a developer computer (ALLOW_UNPROTECTED_ADMIN=true) until the login exists.',
+        'Admin endpoints need the token of the administrator: use the Authorize button.',
         'Product images are added in a later sprint.',
       ].join('\n\n'),
     )
