@@ -211,8 +211,12 @@ The store follows the [prototype](prototipo.html) for its look and behavior:
 - **Cart:** a side panel, with no quantity limit by stock. The WhatsApp order
   message stays as it is today.
 - **Help page:** only the step by step guide.
-- **Contact data** (WhatsApp, email, Instagram) and the top bar are fixed in the
-  code.
+- **Contact data** is fixed in the code. The store has no email or Instagram yet,
+  so the footer shows only WhatsApp and the location.
+- **Promotions:** none for now. There is no top bar and no free shipping notice.
+- **Size guide:** the product page shows the prototype table. The owner still has
+  to review its measurements.
+- **Empty description:** the product page shows nothing in its place.
 - The **prototype admin panel** is a visual reference only. The real panel follows
   this contract.
 
