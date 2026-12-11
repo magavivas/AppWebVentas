@@ -52,7 +52,7 @@ function SizesField({ sizes, onChange }) {
             />
           </label>
           <button
-            className="text-button admin-danger"
+            className="admin-btn admin-btn--danger admin-btn--small"
             type="button"
             aria-label={`Quitar talle ${row.size}`}
             onClick={() => onChange(sizes.filter((_, i) => i !== index))}

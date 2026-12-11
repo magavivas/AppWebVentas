@@ -38,7 +38,7 @@ function ProductEditor() {
       <>
         <h1>Nuevo producto</h1>
         <p>Primero creá al menos una categoría.</p>
-        <Link className="text-button" to="/admin/categorias">
+        <Link className="admin-btn admin-btn--primary" to="/admin/categorias">
           Ir a categorías
         </Link>
       </>

@@ -60,12 +60,12 @@ function Login() {
           </p>
         )}
 
-        <button className="button" type="submit" disabled={isSending}>
+        <button className="admin-btn admin-btn--primary" type="submit" disabled={isSending}>
           {isSending ? "Ingresando…" : "Ingresar"}
         </button>
       </form>
 
-      <Link className="text-button" to="/">
+      <Link className="admin-btn admin-btn--secondary" to="/">
         Volver a la tienda
       </Link>
     </main>

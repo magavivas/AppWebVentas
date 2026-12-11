@@ -57,7 +57,7 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
         <div className="admin-actions">
           <span>¿Borrar?</span>
           <button
-            className="text-button admin-danger"
+            className="admin-btn admin-btn--danger-solid admin-btn--small"
             type="button"
             disabled={isBusy}
             onClick={() => onDelete(image.id)}
@@ -65,7 +65,7 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
             Sí
           </button>
           <button
-            className="text-button"
+            className="admin-btn admin-btn--secondary admin-btn--small"
             type="button"
             onClick={() => setIsConfirming(false)}
           >
@@ -76,7 +76,7 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
         <div className="admin-actions">
           {!image.isPrimary && (
             <button
-              className="text-button"
+              className="admin-btn admin-btn--quiet admin-btn--small"
               type="button"
               disabled={isBusy}
               onClick={() => onPrimary(image.id)}
@@ -85,7 +85,7 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
             </button>
           )}
           <button
-            className="text-button admin-danger"
+            className="admin-btn admin-btn--danger admin-btn--small"
             type="button"
             aria-label={`Borrar la foto ${number}`}
             onClick={() => setIsConfirming(true)}
@@ -215,7 +215,7 @@ function ProductPhotos({ productId, initialImages }) {
         </p>
       ))}
 
-      <label className="button button--outline admin-upload">
+      <label className="admin-btn admin-btn--secondary admin-upload">
         {progress || "Agregar fotos"}
         <input
           type="file"

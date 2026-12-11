@@ -151,10 +151,10 @@ function ProductForm({ product, categories, justSaved = false }) {
           </p>
         )}
 
-        <button className="button" type="submit" disabled={isSaving}>
+        <button className="admin-btn admin-btn--primary" type="submit" disabled={isSaving}>
           {isSaving ? "Guardando…" : "Guardar"}
         </button>
-        <Link className="text-button" to="/admin/productos">
+        <Link className="admin-btn admin-btn--secondary" to="/admin/productos">
           Volver a productos
         </Link>
       </form>

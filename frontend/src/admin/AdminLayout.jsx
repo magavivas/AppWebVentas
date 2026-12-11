@@ -11,17 +11,17 @@ function AdminLayout({ children }) {
       <header className="admin-header">
         <Logo />
         <nav>
-          <Link className="text-button" to="/">
+          <Link className="admin-btn admin-btn--quiet admin-btn--small" to="/">
             Ver tienda
           </Link>
-          <button className="text-button" type="button" onClick={signOut}>
+          <button className="admin-btn admin-btn--secondary admin-btn--small" type="button" onClick={signOut}>
             Salir
           </button>
         </nav>
       </header>
       <main className="admin-main">
         {!isHome && (
-          <Link className="admin-back" to="/admin">
+          <Link className="admin-btn admin-btn--secondary admin-btn--small admin-back" to="/admin">
             ← Panel
           </Link>
         )}

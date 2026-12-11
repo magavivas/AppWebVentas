@@ -15,7 +15,7 @@ function Message({ title, children }) {
     <main className="admin-card">
       <h1>{title}</h1>
       {children}
-      <Link className="text-button" to="/">
+      <Link className="admin-btn admin-btn--secondary" to="/">
         Volver a la tienda
       </Link>
     </main>
@@ -35,7 +35,7 @@ function Panel() {
     return (
       <Message title="Sin permiso">
         <p>Tu usuario no puede administrar la tienda.</p>
-        <button className="button" type="button" onClick={signOut}>
+        <button className="admin-btn admin-btn--primary" type="button" onClick={signOut}>
           Ingresar con otro usuario
         </button>
       </Message>
@@ -45,7 +45,7 @@ function Panel() {
     return (
       <Message title="Sin conexión">
         <p>No pudimos comunicarnos con el servidor de la tienda.</p>
-        <button className="button" type="button" onClick={retry}>
+        <button className="admin-btn admin-btn--primary" type="button" onClick={retry}>
           Reintentar
         </button>
       </Message>

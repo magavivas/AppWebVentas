@@ -42,11 +42,11 @@ function CategoryRow({ category, index, total, isBusy, run, move }) {
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
-          <button className="button" type="submit" disabled={isBusy}>
+          <button className="admin-btn admin-btn--primary" type="submit" disabled={isBusy}>
             Guardar
           </button>
           <button
-            className="text-button"
+            className="admin-btn admin-btn--secondary admin-btn--small"
             type="button"
             onClick={() => setMode("view")}
           >
@@ -87,7 +87,7 @@ function CategoryRow({ category, index, total, isBusy, run, move }) {
             <div className="admin-actions">
               <span>¿Eliminar “{category.name}”?</span>
               <button
-                className="text-button admin-danger"
+                className="admin-btn admin-btn--danger-solid admin-btn--small"
                 type="button"
                 disabled={isBusy}
                 onClick={() => run(() => api.delete(path), DELETE_ERRORS)}
@@ -95,7 +95,7 @@ function CategoryRow({ category, index, total, isBusy, run, move }) {
                 Sí, eliminar
               </button>
               <button
-                className="text-button"
+                className="admin-btn admin-btn--secondary admin-btn--small"
                 type="button"
                 onClick={() => setMode("view")}
               >
@@ -105,7 +105,7 @@ function CategoryRow({ category, index, total, isBusy, run, move }) {
           ) : (
             <div className="admin-actions">
               <button
-                className="text-button"
+                className="admin-btn admin-btn--quiet admin-btn--small"
                 type="button"
                 onClick={() => {
                   setName(category.name);
@@ -115,7 +115,7 @@ function CategoryRow({ category, index, total, isBusy, run, move }) {
                 Renombrar
               </button>
               <button
-                className="text-button"
+                className="admin-btn admin-btn--quiet admin-btn--small"
                 type="button"
                 disabled={isBusy}
                 onClick={() =>
@@ -126,7 +126,7 @@ function CategoryRow({ category, index, total, isBusy, run, move }) {
               </button>
               {category.productCount === 0 && (
                 <button
-                  className="text-button admin-danger"
+                  className="admin-btn admin-btn--danger admin-btn--small"
                   type="button"
                   onClick={() => setMode("delete")}
                 >
@@ -210,7 +210,7 @@ function Categories() {
           value={newName}
           onChange={(event) => setNewName(event.target.value)}
         />
-        <button className="button" type="submit" disabled={isBusy}>
+        <button className="admin-btn admin-btn--primary" type="submit" disabled={isBusy}>
           Agregar
         </button>
       </form>

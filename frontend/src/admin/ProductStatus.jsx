@@ -51,7 +51,7 @@ function ProductStatus({ productId, initialStatus, hasUnsavedChanges }) {
         {ACTIONS[status].map((action, index) => (
           <button
             key={action.status}
-            className={index === 0 ? "button" : "button button--outline"}
+            className={index === 0 ? "admin-btn admin-btn--primary" : "admin-btn admin-btn--secondary"}
             type="button"
             disabled={isDisabled}
             onClick={() => changeTo(action.status)}
@@ -85,7 +85,7 @@ function ProductStatus({ productId, initialStatus, hasUnsavedChanges }) {
           <div className="admin-actions">
             <span>¿Eliminar para siempre, con sus fotos?</span>
             <button
-              className="text-button admin-danger"
+              className="admin-btn admin-btn--danger-solid"
               type="button"
               disabled={isBusy}
               onClick={remove}
@@ -93,7 +93,7 @@ function ProductStatus({ productId, initialStatus, hasUnsavedChanges }) {
               Sí, eliminar
             </button>
             <button
-              className="text-button"
+              className="admin-btn admin-btn--secondary"
               type="button"
               onClick={() => setIsConfirming(false)}
             >
@@ -103,7 +103,7 @@ function ProductStatus({ productId, initialStatus, hasUnsavedChanges }) {
         ) : (
           <div className="admin-actions">
             <button
-              className="text-button admin-danger"
+              className="admin-btn admin-btn--danger"
               type="button"
               onClick={() => setIsConfirming(true)}
             >

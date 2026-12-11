@@ -97,7 +97,7 @@ function BannerForm({ banner, categories }) {
         importante en el centro.
       </p>
 
-      <label className="button button--outline admin-upload">
+      <label className="admin-btn admin-btn--secondary admin-upload">
         {preview ? "Cambiar foto" : "Agregar foto"}
         <input
           type="file"
@@ -108,7 +108,7 @@ function BannerForm({ banner, categories }) {
       </label>
       {preview && (
         <button
-          className="text-button admin-danger"
+          className="admin-btn admin-btn--danger admin-btn--small"
           type="button"
           disabled={isBusy}
           onClick={() => {
@@ -152,7 +152,7 @@ function BannerForm({ banner, categories }) {
         </p>
       )}
 
-      <button className="button" type="submit" disabled={isBusy}>
+      <button className="admin-btn admin-btn--primary" type="submit" disabled={isBusy}>
         {isBusy ? "Un momento…" : "Guardar"}
       </button>
     </form>

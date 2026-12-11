@@ -1,5 +1,103 @@
 /* Admin panel. Phone first, with the colors of the store. */
 
+:root {
+  --danger: #8c2f39;
+  --danger-dark: #772731;
+  --danger-soft: #fbf1f2;
+  --danger-line: #dcbcc0;
+}
+
+/* Buttons. Every action in the panel uses one of these roles:
+   primary      the main action of the screen (save, add, confirm)
+   secondary    leave or cancel (cancel, back)
+   quiet        everyday actions of a row (rename, hide, make main)
+   danger       starts a deletion
+   danger-solid confirms a deletion
+   Add admin-btn--small for the buttons inside lists and cards. */
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.admin-btn--small {
+  min-height: 40px;
+  padding: 0 16px;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+}
+
+.admin-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.admin-btn--primary {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.admin-btn--primary:hover:not(:disabled) {
+  border-color: #3a3040;
+  background: #3a3040;
+}
+
+.admin-btn--secondary {
+  border-color: var(--lilac-3);
+  background: #fff;
+}
+
+.admin-btn--secondary:hover:not(:disabled) {
+  border-color: var(--lilac-4);
+  background: var(--lilac-0);
+}
+
+.admin-btn--quiet {
+  background: var(--lilac-0);
+}
+
+.admin-btn--quiet:hover:not(:disabled) {
+  background: var(--lilac-1);
+}
+
+.admin-btn--danger {
+  border-color: var(--danger-line);
+  background: #fff;
+  color: var(--danger);
+}
+
+.admin-btn--danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.admin-btn--danger-solid {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: #fff;
+}
+
+.admin-btn--danger-solid:hover:not(:disabled) {
+  border-color: var(--danger-dark);
+  background: var(--danger-dark);
+}
+
 .admin-card {
   display: flex;
   flex-direction: column;
@@ -84,7 +182,7 @@
 
 .admin-header nav {
   display: flex;
-  gap: 22px;
+  gap: 8px;
 }
 
 .admin-main {
@@ -100,11 +198,7 @@
 }
 
 .admin-back {
-  display: inline-block;
   margin-bottom: 18px;
-  color: var(--mute);
-  font-size: 13px;
-  text-decoration: none;
 }
 
 .admin-menu,
@@ -184,9 +278,15 @@
 .admin-arrows button {
   width: 46px;
   height: 46px;
-  border: 1px solid var(--lilac-2);
+  border: 1px solid var(--lilac-3);
   background: #fff;
   font-size: 18px;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.admin-arrows button:hover:not(:disabled) {
+  border-color: var(--lilac-4);
+  background: var(--lilac-0);
 }
 
 .admin-arrows button:disabled {
@@ -198,16 +298,15 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 22px;
-  margin-top: 10px;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.admin-actions .text-button {
-  min-height: 40px;
-}
-
-.admin-danger {
-  color: #8c2f39;
+/* The question of a confirmation sits above its buttons */
+.admin-actions > span {
+  flex: 1 0 100%;
+  color: var(--ink);
+  font-size: 14px;
 }
 
 .admin-menu li + li {
@@ -311,13 +410,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 22px;
+  gap: 14px;
   margin-top: 20px;
-}
-
-.admin-pages button:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 
 .admin-form {
@@ -392,7 +486,8 @@
   font-size: 16px;
 }
 
-.admin-sizes__row .text-button {
+.admin-sizes__row .admin-btn {
+  flex: none;
   min-height: 46px;
 }
 
@@ -404,10 +499,6 @@
 .admin-form .admin-error,
 .admin-form .admin-saved {
   margin: 0;
-}
-
-.admin-form > .text-button {
-  align-self: center;
 }
 
 .admin-main .admin-new {
@@ -440,7 +531,7 @@
   margin: 12px 0;
 }
 
-.admin-publish__buttons .button {
+.admin-publish__buttons .admin-btn {
   flex: 1 1 140px;
 }
 
@@ -521,12 +612,11 @@
 }
 
 .admin-photo .admin-actions {
-  gap: 2px 14px;
   margin-top: 0;
 }
 
-.admin-photo .text-button {
-  font-size: 12px;
+.admin-photo .admin-actions .admin-btn {
+  flex: 1 1 auto;
 }
 
 .admin-upload {
@@ -644,7 +734,7 @@
   flex: 1;
 }
 
-.admin-crop .button {
+.admin-crop .admin-btn {
   flex: none;
   width: 100%;
 }

@@ -5,7 +5,7 @@ function LoadError({ error, onRetry }) {
         {error.message}
       </p>
       <button
-        className="button"
+        className="admin-btn admin-btn--primary"
         type="button"
         onClick={() => onRetry().catch(() => {})}
       >

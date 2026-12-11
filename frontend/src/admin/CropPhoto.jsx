@@ -114,10 +114,10 @@ function CropPhoto({ file, size, number, total, done }) {
         />
       </label>
 
-      <button className="button" type="button" onClick={() => done(rect)}>
+      <button className="admin-btn admin-btn--primary" type="button" onClick={() => done(rect)}>
         Usar foto
       </button>
-      <button className="text-button" type="button" onClick={() => done(null)}>
+      <button className="admin-btn admin-btn--secondary" type="button" onClick={() => done(null)}>
         No subir esta
       </button>
     </dialog>

@@ -79,7 +79,7 @@ function Results({ filters, onPage }) {
       {pages > 1 && (
         <div className="admin-pages">
           <button
-            className="text-button"
+            className="admin-btn admin-btn--secondary admin-btn--small"
             type="button"
             disabled={filters.page <= 1}
             onClick={() => onPage(filters.page - 1)}
@@ -90,7 +90,7 @@ function Results({ filters, onPage }) {
             {filters.page} de {pages}
           </span>
           <button
-            className="text-button"
+            className="admin-btn admin-btn--secondary admin-btn--small"
             type="button"
             disabled={filters.page >= pages}
             onClick={() => onPage(filters.page + 1)}
@@ -134,7 +134,7 @@ function Products() {
     <>
       <h1>Productos</h1>
 
-      <Link className="button admin-new" to="/admin/productos/nuevo">
+      <Link className="admin-btn admin-btn--primary admin-new" to="/admin/productos/nuevo">
         Nuevo producto
       </Link>
 
@@ -150,7 +150,7 @@ function Products() {
             if (!event.target.value) change({ search: "" });
           }}
         />
-        <button className="button" type="submit">
+        <button className="admin-btn admin-btn--primary" type="submit">
           Buscar
         </button>
       </form>
