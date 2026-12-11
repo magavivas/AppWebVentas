@@ -64,7 +64,7 @@ Secrets are typed in each service's dashboard, never committed or shared in a ch
 
 | Where | Variables |
 |---|---|
-| Render | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_USER_ID`, `FRONTEND_URL` (exact site address, no final `/`), `NODE_VERSION` |
+| Render | `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_USER_ID`, `FRONTEND_URL` (exact site address, no final `/`), `NODE_ENV=production` |
 | Site host | `VITE_API_URL`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` |
 
 The site's root directory is `frontend`, the API's is `backend`. Set the variables

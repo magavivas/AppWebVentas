@@ -24,7 +24,7 @@ npm run start:dev
 The port is 3000 unless `PORT` in `.env` says otherwise.
 
 - Health: http://localhost:3000/api/v1/health
-- API docs (Swagger): http://localhost:3000/api/docs
+- API docs (Swagger): http://localhost:3000/api/docs (not published in production)
 
 ## Admin routes
 
@@ -74,3 +74,17 @@ a photo, publishes a test product and removes it afterwards.
 | `npm test`, `npm run test:e2e` | Tests |
 | `npm run db:deploy` | Apply pending migrations |
 | `npm run db:migrate` | Create a new migration (development) |
+
+## Production
+
+| Setting | Value |
+|---|---|
+| Root directory | `backend` |
+| Build command | `npm ci --include=dev && npm run build` |
+| Start command | `npm run start:prod` |
+| Health check | `/api/v1/health` |
+
+Variables: those of `.env.example` except `PORT`, which the host sets, and
+`DIRECT_URL`, only used by migrations; plus `NODE_ENV=production`, which hides
+the API docs. With it, `npm ci` skips the build tools unless `--include=dev` is
+given. Migrations are applied from a computer with `npm run db:deploy`.

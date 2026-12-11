@@ -28,6 +28,13 @@ export function setupApp(app: INestApplication) {
 
   app.enableShutdownHooks();
 
+  // The interactive docs are a development tool: not published in production
+  if (config.get<string>('NODE_ENV') !== 'production') {
+    setupDocs(app);
+  }
+}
+
+function setupDocs(app: INestApplication) {
   const document = new DocumentBuilder()
     .setTitle('Malva Store API')
     .setDescription(

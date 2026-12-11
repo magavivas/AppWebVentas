@@ -6,6 +6,27 @@ import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/app.setup.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 
+describe('API docs (e2e)', () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it.each([
+    ['development', 200],
+    ['production', 404],
+  ])('answers in %s with %i', async (environment, status) => {
+    vi.stubEnv('NODE_ENV', environment);
+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
+      .overrideProvider(PrismaService)
+      .useValue({})
+      .compile();
+    const app: INestApplication<App> = moduleRef.createNestApplication();
+    setupApp(app);
+    await app.init();
+
+    await request(app.getHttpServer()).get('/api/docs-json').expect(status);
+    await app.close();
+  });
+});
+
 describe('Health (e2e)', () => {
   let app: INestApplication<App>;
   const prisma = { $queryRaw: vi.fn() };
