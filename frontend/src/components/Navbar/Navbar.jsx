@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { HOME_BANNER, TOP_BAR_TEXT } from "../../config/store";
+import { TOP_BAR_TEXT } from "../../config/store";
 import useCatalog from "../../hooks/useCatalog";
 import { getStoreLinks } from "../../utils/storeLinks";
 import Icon from "../Icon/Icon";
@@ -17,7 +17,7 @@ const isAtTop = () => window.scrollY < 10;
 
 function Navbar({ cartItemsCount = 0, onOpenMenu, onOpenCart }) {
   const { pathname, search } = useLocation();
-  const { getCategories } = useCatalog();
+  const { getCategories, banner } = useCatalog();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const atTop = useSyncExternalStore(subscribeToScroll, isAtTop);
 
@@ -26,7 +26,7 @@ function Navbar({ cartItemsCount = 0, onOpenMenu, onOpenCart }) {
   const className = [
     "navbar",
     isOverBanner && "navbar--over",
-    isOverBanner && HOME_BANNER.image && "navbar--light",
+    isOverBanner && banner?.image && "navbar--light",
   ]
     .filter(Boolean)
     .join(" ");

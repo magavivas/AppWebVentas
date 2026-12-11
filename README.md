@@ -52,7 +52,8 @@ reads from the API.
 - `hooks/useCart.js`: cart state, persisted in `localStorage`. Shared by the
   navbar counter, product detail and cart panel (`CartDrawer`).
 - `config/store.js`: store settings, including the WhatsApp number
-  and the home page texts and pictures.
+  and the fixed block at the bottom of the home page. The banner at the top is
+  edited in the admin panel.
 - `ProductCatalog` renders the list; `ProductCard` renders one product.
 - `ProductDetail` combines `ProductGallery`, `SizeSelector` and `QuantitySelector`.
 

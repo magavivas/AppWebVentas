@@ -3,7 +3,7 @@ import CatalogGate from "../../components/CatalogGate/CatalogGate";
 import Categories from "../../components/Categories/Categories";
 import PhotoPlaceholder from "../../components/PhotoPlaceholder/PhotoPlaceholder";
 import ProductRail from "../../components/ProductRail/ProductRail";
-import { EDITORIAL, HOME_BANNER } from "../../config/store";
+import { EDITORIAL } from "../../config/store";
 import useCatalog from "../../hooks/useCatalog";
 import { bannerPath } from "../../utils/storeLinks";
 import "./Home.css";
@@ -32,17 +32,21 @@ function HomeProducts() {
 }
 
 function Home() {
+  const { banner } = useCatalog();
+
   return (
     <main>
-      <section className={`banner ${HOME_BANNER.image ? "banner--photo" : ""}`}>
-        {HOME_BANNER.image && <img src={HOME_BANNER.image} alt="" />}
+      <section className={`banner ${banner?.image ? "banner--photo" : ""}`}>
+        {banner?.image && <img src={banner.image} alt="" />}
 
-        <div className="banner__text">
-          <h1>{HOME_BANNER.title}</h1>
-          <Link className="outline-link" to={bannerPath(HOME_BANNER.linkTarget)}>
-            {HOME_BANNER.linkText}
-          </Link>
-        </div>
+        {banner && (
+          <div className="banner__text">
+            <h1>{banner.title}</h1>
+            <Link className="outline-link" to={bannerPath(banner.linkTarget)}>
+              {banner.linkText}
+            </Link>
+          </div>
+        )}
       </section>
 
       <CatalogGate>
