@@ -1,8 +1,8 @@
 # Malva Store
 
 Clothing store website: product catalog, product detail, cart and orders via WhatsApp,
-plus an admin panel and an API to manage the catalog. The store does not read from
-the API yet.
+plus an admin panel to manage the catalog without code. The store and the panel
+use the same API.
 
 | Folder | Contents |
 |---|---|
@@ -23,7 +23,8 @@ npm run dev
 
 Other scripts: `npm run lint`, `npm test`, `npm run build`.
 
-Fill in `frontend/.env` before using the admin panel. All of it is visible in the
+Fill in `frontend/.env`: the store needs the [API](backend/README.md) running to
+show products, and the admin panel also needs the Supabase values. All of it is visible in the
 browser, so the Supabase **secret** key never goes here.
 
 | Variable | Value |
@@ -36,12 +37,19 @@ Deployment: the Vercel project's **Root Directory** must be `frontend`.
 
 ### Admin panel
 
-At `/admin`, also linked from the footer. It needs the [API](backend/README.md)
-running and the administrator user. It manages products (data, sizes and stock,
+At `/admin`, also linked from the footer. It needs the administrator user. It manages products (data, sizes and stock,
 photos, publication), categories and the home banner.
 
-Its changes are saved in the database, but the store does not show them until it
-reads from the API.
+The store shows its changes the next time it is loaded.
+
+### Where the store data comes from
+
+1. `components/CatalogProvider` loads the categories, every published product and
+   the home banner once per visit. Pages read them with `hooks/useCatalog`.
+2. `CatalogGate` shows the loading and error messages meanwhile.
+3. The cart is saved in the browser. Each time the catalog arrives, items no
+   longer available are removed, names and prices are updated, and the customer
+   is told.
 
 ### Structure (`frontend/src`)
 
@@ -64,4 +72,5 @@ reads from the API.
 - [Sprint 2 plan](docs/Sprint_2_Plan.md)
 - [Sprint 3 plan](docs/Sprint_3_Plan.md)
 - [Sprint 4 plan](docs/Sprint_4_Plan.md)
+- [Sprint 5 plan](docs/Sprint_5_Plan.md)
 - [Full-stack plan](docs/Plan_Malva_Store_Full_Stack.md) and [sprints](docs/Sprints.md) (Spanish)

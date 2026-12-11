@@ -4,6 +4,8 @@ Goal: the store shows what is loaded in the admin panel, instead of the sample
 products in the code. The cart and the WhatsApp order keep working.
 Contract and rules: [Data_Model.md](Data_Model.md).
 
+Status: **completed**.
+
 **Out of scope:** deployment (Sprint 6), changes in the API, and the promotion
 texts of the top bar and the cart, which are reviewed later.
 
