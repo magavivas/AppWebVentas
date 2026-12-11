@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { readForm, toFormValues } from "./productRules";
+import ProductPhotos from "./ProductPhotos";
 import ProductStatus from "./ProductStatus";
 import SizesField from "./SizesField";
 import useColors from "./useColors";
@@ -77,8 +78,15 @@ function ProductForm({ product, categories, justSaved = false }) {
       ) : (
         <p>
           Se guarda como borrador: todavía no se ve en la tienda. Después de
-          guardarlo vas a poder publicarlo.
+          guardarlo vas a poder agregar fotos y publicarlo.
         </p>
+      )}
+
+      {product && (
+        <ProductPhotos
+          productId={product.id}
+          initialImages={product.images}
+        />
       )}
 
       <form className="admin-form" onSubmit={handleSubmit} noValidate>

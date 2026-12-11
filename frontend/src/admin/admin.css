@@ -454,3 +454,97 @@
   margin: 6px 0 0;
   padding-left: 20px;
 }
+
+.admin-photos {
+  margin-top: 28px;
+}
+
+.admin-photos h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.admin-photos ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 22px 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.admin-photo__picture {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--lilac-0);
+}
+
+.admin-photo__picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-photo__picture span {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 0 8px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+}
+
+.admin-photo .admin-arrows button {
+  flex: 1;
+}
+
+.admin-photo input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--lilac-2);
+  border-radius: 0;
+  font-size: 16px;
+}
+
+.admin-photo .admin-actions {
+  gap: 2px 14px;
+  margin-top: 0;
+}
+
+.admin-photo .text-button {
+  font-size: 12px;
+}
+
+.admin-upload {
+  position: relative;
+  width: 100%;
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+/* The real file field is invisible but still reachable with the keyboard */
+.admin-upload input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-upload:focus-within {
+  outline: 2px solid var(--lilac-4);
+  outline-offset: 2px;
+}
