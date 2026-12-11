@@ -22,6 +22,14 @@ They need a Supabase Auth token of the administrator, sent as
 
 Without a token the API answers 401, and 403 to any other user.
 
+To use them from Swagger:
+
+1. Run `npm run login` and type the administrator email and password.
+2. Copy the token it prints.
+3. In http://localhost:3000/api/docs, press **Authorize** and paste it.
+
+The token expires after about an hour. Do not share it.
+
 ## Try the catalog
 
 In Swagger, in this order: create a category, create a product with its
