@@ -33,7 +33,7 @@ function AdminHome() {
         <li>
           <Link to="/admin/productos">
             <strong>Productos</strong>
-            <span>Buscar y revisar el catálogo</span>
+            <span>Cargar, editar y buscar</span>
           </Link>
         </li>
         <li>

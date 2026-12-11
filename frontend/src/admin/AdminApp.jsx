@@ -4,6 +4,7 @@ import AdminLayout from "./AdminLayout";
 import { isAuthConfigured, signOut } from "./auth";
 import Categories from "./Categories";
 import Login from "./Login";
+import ProductEditor from "./ProductEditor";
 import Products from "./Products";
 import useAdminAccess from "./useAdminAccess";
 import "./admin.css";
@@ -55,6 +56,8 @@ function Panel() {
       <Routes>
         <Route index element={<AdminHome />} />
         <Route path="productos" element={<Products />} />
+        <Route path="productos/nuevo" element={<ProductEditor />} />
+        <Route path="productos/:id" element={<ProductEditor />} />
         <Route path="categorias" element={<Categories />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>

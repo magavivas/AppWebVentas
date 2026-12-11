@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { formatPrice } from "../utils/formatPrice";
 import LoadError from "./LoadError";
 import {
@@ -17,25 +17,27 @@ function ProductRow({ product }) {
 
   return (
     <li className="admin-item admin-product">
-      {image ? (
-        <img src={image.url} alt="" loading="lazy" />
-      ) : (
-        <span className="admin-product__nophoto">Sin foto</span>
-      )}
-      <div>
-        <strong>{product.name}</strong>
-        <span>
-          {/* The API works in cents */}
-          {formatPrice(product.price / 100)} · {stockSummary(product)}
-        </span>
-        <span>
-          {product.category.name}
-          {product.color && ` · ${product.color}`}
-        </span>
-        <span className={`admin-status admin-status--${product.status}`}>
-          {statusLabel(product.status)}
-        </span>
-      </div>
+      <Link to={`/admin/productos/${product.id}`}>
+        {image ? (
+          <img src={image.url} alt="" loading="lazy" />
+        ) : (
+          <span className="admin-product__nophoto">Sin foto</span>
+        )}
+        <div>
+          <strong>{product.name}</strong>
+          <span>
+            {/* The API works in cents */}
+            {formatPrice(product.price / 100)} · {stockSummary(product)}
+          </span>
+          <span>
+            {product.category.name}
+            {product.color && ` · ${product.color}`}
+          </span>
+          <span className={`admin-status admin-status--${product.status}`}>
+            {statusLabel(product.status)}
+          </span>
+        </div>
+      </Link>
     </li>
   );
 }
@@ -131,6 +133,10 @@ function Products() {
   return (
     <>
       <h1>Productos</h1>
+
+      <Link className="button admin-new" to="/admin/productos/nuevo">
+        Nuevo producto
+      </Link>
 
       <form className="admin-inline" role="search" onSubmit={handleSearch}>
         <input
