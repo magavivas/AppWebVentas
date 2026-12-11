@@ -83,13 +83,16 @@ model ProductVariant {
 // The large picture at the top of the home page. A single record (id 1),
 // enforced by a check written by hand in its migration.
 model HomeBanner {
-  id         Int      @id @default(1)
-  title      String   @db.VarChar(80)
-  linkText   String   @db.VarChar(40)
+  id              Int      @id @default(1)
+  title           String   @db.VarChar(80)
+  linkText        String   @db.VarChar(40)
   // "all", "new" or a category slug
-  linkTarget String
-  imagePath  String?
-  updatedAt  DateTime @updatedAt
+  linkTarget      String
+  imagePath       String?
+  // The same picture framed for phones; the home page uses `imagePath` when
+  // it is missing
+  mobileImagePath String?
+  updatedAt       DateTime @updatedAt
 
   @@map("home_banner")
 }

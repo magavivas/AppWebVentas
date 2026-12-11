@@ -37,4 +37,16 @@ export class UpdateHomeBannerDto {
   @IsNotEmpty()
   @MaxLength(200)
   imagePath?: string | null;
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description:
+      'The picture framed for phones: the `path` returned by /storage/upload-url. null removes it.',
+  })
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(200)
+  mobileImagePath?: string | null;
 }

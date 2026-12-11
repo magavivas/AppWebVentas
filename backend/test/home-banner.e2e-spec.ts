@@ -19,6 +19,7 @@ const saved = {
   linkText: 'Ver',
   linkTarget: 'jeans',
   imagePath: OLD,
+  mobileImagePath: null,
 };
 
 describe('Home banner (e2e)', () => {
@@ -81,6 +82,7 @@ describe('Home banner (e2e)', () => {
       linkText: 'Ver colección',
       linkTarget: 'all',
       imageUrl: null,
+      mobileImageUrl: null,
     });
   });
 
@@ -108,6 +110,18 @@ describe('Home banner (e2e)', () => {
     const { body } = await patch({ imagePath: NEW }).expect(200);
     expect(body.imageUrl).toBe(`https://cdn/${NEW}`);
     expect(storage.remove).toHaveBeenCalledWith([OLD]);
+  });
+
+  it('saves the picture framed for phones apart from the other', async () => {
+    prisma.homeBanner.upsert.mockResolvedValue({
+      ...saved,
+      mobileImagePath: NEW,
+    });
+
+    const { body } = await patch({ mobileImagePath: NEW }).expect(200);
+    expect(body.imageUrl).toBe(`https://cdn/${OLD}`);
+    expect(body.mobileImageUrl).toBe(`https://cdn/${NEW}`);
+    expect(storage.remove).not.toHaveBeenCalled();
   });
 
   it('removes the picture when sent null', async () => {

@@ -12,6 +12,7 @@ const DEFAULTS = {
   linkText: 'Ver colección',
   linkTarget: 'all',
   imagePath: null as string | null,
+  mobileImagePath: null as string | null,
 };
 
 // Targets that are not a category
@@ -36,7 +37,7 @@ export class HomeBannerService {
   }
 
   async update(dto: UpdateHomeBannerDto) {
-    const { linkTarget, imagePath } = dto;
+    const { linkTarget, imagePath, mobileImagePath } = dto;
     if (linkTarget !== undefined && !(await this.isValidTarget(linkTarget))) {
       throw new BadRequestException(
         'linkTarget must be "all", "new" or the slug of an active category',
@@ -44,19 +45,23 @@ export class HomeBannerService {
     }
 
     const previous = await this.current();
-    const newPicture =
-      typeof imagePath === 'string' && imagePath !== previous.imagePath;
-    if (newPicture) {
-      if (!isBannerImagePath(imagePath)) {
-        throw new BadRequestException('imagePath is not a banner upload');
+    const newPictures = [
+      ['imagePath', imagePath, previous.imagePath],
+      ['mobileImagePath', mobileImagePath, previous.mobileImagePath],
+    ].flatMap(([name, path, before]) =>
+      typeof path === 'string' && path !== before ? [{ name, path }] : [],
+    );
+    for (const { name, path } of newPictures) {
+      if (!isBannerImagePath(path)) {
+        throw new BadRequestException(`${name} is not a banner upload`);
       }
-      if (!(await this.storage.exists(imagePath))) {
+      if (!(await this.storage.exists(path))) {
         throw new BadRequestException('No file was uploaded at this path');
       }
     }
 
     const { title, linkText } = dto;
-    const changes = { title, linkText, linkTarget, imagePath };
+    const changes = { title, linkText, linkTarget, imagePath, mobileImagePath };
     let saved;
     try {
       saved = await this.prisma.homeBanner.upsert({
@@ -67,19 +72,25 @@ export class HomeBannerService {
           linkText: linkText ?? previous.linkText,
           linkTarget: linkTarget ?? previous.linkTarget,
           imagePath: imagePath ?? null,
+          mobileImagePath: mobileImagePath ?? null,
         },
         update: changes,
       });
     } catch (error) {
-      if (newPicture) {
-        await this.discard(imagePath);
+      for (const { path } of newPictures) {
+        await this.discard(path);
       }
       throw error;
     }
 
     // Only after saving, so the home page never points to a missing file
-    if (previous.imagePath && previous.imagePath !== saved.imagePath) {
-      await this.discard(previous.imagePath);
+    for (const [before, after] of [
+      [previous.imagePath, saved.imagePath],
+      [previous.mobileImagePath, saved.mobileImagePath],
+    ]) {
+      if (before && before !== after) {
+        await this.discard(before);
+      }
     }
     return this.toResponse(saved);
   }
@@ -112,12 +123,15 @@ export class HomeBannerService {
   }
 
   private toResponse(banner: typeof DEFAULTS) {
-    const { title, linkText, linkTarget, imagePath } = banner;
+    const { title, linkText, linkTarget, imagePath, mobileImagePath } = banner;
     return {
       title,
       linkText,
       linkTarget,
       imageUrl: imagePath ? this.storage.publicUrl(imagePath) : null,
+      mobileImageUrl: mobileImagePath
+        ? this.storage.publicUrl(mobileImagePath)
+        : null,
     };
   }
 }
