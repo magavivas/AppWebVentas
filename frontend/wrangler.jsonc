@@ -1,0 +1,10 @@
+// How Cloudflare publishes the site: only the built files, no server code.
+{
+  "name": "malva-store",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Addresses such as /admin or /producto/... are answered by the app
+    "not_found_handling": "single-page-application"
+  }
+}
