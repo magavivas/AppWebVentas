@@ -1,66 +1,82 @@
+import { useState } from "react";
 import { QUICK_SIZES } from "./productRules";
 
-function SizesField({ sizes, onChange }) {
-  const has = (size) =>
-    sizes.some((row) => row.size.trim().toLowerCase() === size.toLowerCase());
+const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-  const update = (index, changes) =>
+// Only the sizes: a size that is selected is available in the store.
+function SizesField({ sizes, onChange }) {
+  const [adding, setAdding] = useState(false);
+  const [draft, setDraft] = useState("");
+
+  const has = (size) => sizes.some((row) => same(row.size, size));
+
+  // Sizes outside the quick list (e.g. "S" or "Único") get their own button
+  const custom = sizes
+    .map((row) => row.size.trim())
+    .filter((size) => size && !QUICK_SIZES.some((quick) => same(quick, size)));
+
+  const toggle = (size) =>
     onChange(
-      sizes.map((row, i) => (i === index ? { ...row, ...changes } : row)),
+      has(size)
+        ? sizes.filter((row) => !same(row.size, size))
+        : [...sizes, { size }],
     );
 
-  const add = (size) => onChange([...sizes, { size, stock: "" }]);
+  const addDraft = () => {
+    const size = draft.trim();
+    if (size && !has(size)) onChange([...sizes, { size }]);
+    setDraft("");
+    setAdding(false);
+  };
 
   return (
     <fieldset className="admin-sizes">
-      <legend>Talles y stock</legend>
+      <legend>Talles disponibles</legend>
 
       <div className="admin-filters">
-        {QUICK_SIZES.map((size) => (
+        {[...QUICK_SIZES, ...custom].map((size) => (
           <button
             key={size}
             type="button"
-            disabled={has(size)}
-            onClick={() => add(size)}
+            aria-pressed={has(size)}
+            onClick={() => toggle(size)}
           >
-            + {size}
+            {size}
           </button>
         ))}
-        <button type="button" onClick={() => add("")}>
-          + Otro
-        </button>
+        {!adding && (
+          <button type="button" onClick={() => setAdding(true)}>
+            + Otro
+          </button>
+        )}
       </div>
 
-      {sizes.map((row, index) => (
-        // Rows have no id and are only added at the end or removed
-        <div className="admin-sizes__row" key={index}>
+      {adding && (
+        <div className="admin-sizes__add">
           <label>
-            Talle
+            Nuevo talle
             <input
+              autoFocus
               maxLength={20}
-              value={row.size}
-              onChange={(event) => update(index, { size: event.target.value })}
-            />
-          </label>
-          <label>
-            Cantidad
-            <input
-              inputMode="numeric"
-              placeholder="0"
-              value={row.stock}
-              onChange={(event) => update(index, { stock: event.target.value })}
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  addDraft();
+                }
+              }}
             />
           </label>
           <button
-            className="admin-btn admin-btn--danger admin-btn--small"
+            className="admin-btn admin-btn--primary admin-btn--small"
             type="button"
-            aria-label={`Quitar talle ${row.size}`}
-            onClick={() => onChange(sizes.filter((_, i) => i !== index))}
+            onClick={addDraft}
           >
-            Quitar
+            Agregar
           </button>
         </div>
-      ))}
+      )}
     </fieldset>
   );
 }

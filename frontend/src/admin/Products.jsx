@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import Icon from "../components/Icon/Icon";
 import { formatPrice } from "../utils/formatPrice";
 import LoadError from "./LoadError";
 import {
@@ -8,7 +9,7 @@ import {
   productsQuery,
   statusLabel,
   STATUSES,
-  stockSummary,
+  sizesSummary,
 } from "./productList";
 import useResource from "./useResource";
 
@@ -27,7 +28,7 @@ function ProductRow({ product }) {
           <strong>{product.name}</strong>
           <span>
             {/* The API works in cents */}
-            {formatPrice(product.price / 100)} · {stockSummary(product)}
+            {formatPrice(product.price / 100)} · {sizesSummary(product)}
           </span>
           <span>
             {product.category.name}
@@ -135,6 +136,7 @@ function Products() {
       <h1>Productos</h1>
 
       <Link className="admin-btn admin-btn--primary admin-new" to="/admin/productos/nuevo">
+        <Icon name="plus" />
         Nuevo producto
       </Link>
 

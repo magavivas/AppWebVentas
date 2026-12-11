@@ -27,6 +27,14 @@ describe("saveProduct", () => {
     expect(calls).toEqual(["POST /products", "PATCH /products/new/variants"]);
   });
 
+  it("reports how much is done", async () => {
+    const { api } = fakeApi();
+    const onProgress = vi.fn();
+
+    await saveProduct(api, "p1", form(sizes), undefined, onProgress);
+    expect(onProgress.mock.calls.flat()).toEqual([0, 0.5, 1]);
+  });
+
   it("saves nothing else when the data is refused", async () => {
     const { calls, api } = fakeApi("PATCH /products/p1");
 

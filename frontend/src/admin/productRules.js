@@ -3,7 +3,9 @@
 export const QUICK_SIZES = ["36", "38", "40", "42", "44", "46"];
 
 const MAX_CENTS = 2_000_000_000;
-const MAX_STOCK = 100000;
+// The panel only lists the sizes. The API still keeps a quantity per size, and
+// every listed size is saved as available. A size that is gone is removed.
+export const AVAILABLE_STOCK = 1;
 
 // "25000", "25.000" or "1.250,50" into cents. null when it is not a price.
 export function parsePrice(text) {
@@ -30,11 +32,7 @@ export function toFormValues(product) {
     price: product ? formatPriceInput(product.price) : "",
     categoryId: product?.category.id ?? "",
     color: product?.color ?? "",
-    sizes:
-      product?.variants.map(({ size, stock }) => ({
-        size,
-        stock: String(stock),
-      })) ?? [],
+    sizes: product?.variants.map(({ size }) => ({ size })) ?? [],
   };
 }
 
@@ -54,21 +52,14 @@ export function readForm(values) {
   const seen = new Set();
   for (const row of values.sizes) {
     const size = row.size.trim();
-    const stockText = row.stock.trim();
-    // A row left completely empty is ignored
-    if (!size && !stockText) continue;
+    // A row left empty is ignored
+    if (!size) continue;
 
-    if (!size) return { error: "Hay una cantidad sin talle." };
     if (seen.has(size.toLowerCase())) {
       return { error: `El talle ${size} está repetido.` };
     }
     seen.add(size.toLowerCase());
-
-    const stock = stockText ? Number(stockText) : 0;
-    if (!Number.isInteger(stock) || stock < 0 || stock > MAX_STOCK) {
-      return { error: `Revisá la cantidad del talle ${size}.` };
-    }
-    variants.push({ size, stock });
+    variants.push({ size, stock: AVAILABLE_STOCK });
   }
 
   return {

@@ -65,11 +65,18 @@ export async function loadHomeBanner({
   baseUrl = import.meta.env.VITE_API_URL,
   fetchImpl = fetch,
 } = {}) {
-  const { title, linkText, linkTarget, imageUrl } = await getJson(
+  const { title, linkText, linkTarget, imageUrl, mobileImageUrl } = await getJson(
     `${baseUrl}/home-banner`,
     fetchImpl,
   );
 
   // Same fields as HOME_BANNER in config/store.js
-  return { title, linkText, linkTarget, image: imageUrl ?? "" };
+  // The picture framed for phones is optional: without it the other is used
+  return {
+    title,
+    linkText,
+    linkTarget,
+    image: imageUrl ?? "",
+    mobileImage: mobileImageUrl ?? "",
+  };
 }

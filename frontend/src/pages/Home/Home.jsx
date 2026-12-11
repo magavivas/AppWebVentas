@@ -37,7 +37,14 @@ function Home() {
   return (
     <main>
       <section className={`banner ${banner?.image ? "banner--photo" : ""}`}>
-        {banner?.image && <img src={banner.image} alt="" />}
+        {banner?.image && (
+          <picture>
+            {banner.mobileImage && (
+              <source media="(max-width: 760px)" srcSet={banner.mobileImage} />
+            )}
+            <img src={banner.image} alt="" />
+          </picture>
+        )}
 
         {banner && (
           <div className="banner__text">

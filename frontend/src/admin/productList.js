@@ -25,10 +25,7 @@ export function primaryImage(product) {
   );
 }
 
-export function stockSummary({ variants }) {
+export function sizesSummary({ variants }) {
   if (variants.length === 0) return "Sin talles";
-
-  const total = variants.reduce((sum, variant) => sum + variant.stock, 0);
-  if (total === 0) return "Sin stock";
-  return total === 1 ? "1 unidad" : `${total} unidades`;
+  return `Talles ${variants.map((variant) => variant.size).join(", ")}`;
 }

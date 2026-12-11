@@ -13,11 +13,7 @@ const values = {
   price: "25.000",
   categoryId: "c1",
   color: " Celeste ",
-  sizes: [
-    { size: "38", stock: "2" },
-    { size: "", stock: "" },
-    { size: "40", stock: "" },
-  ],
+  sizes: [{ size: "38" }, { size: "" }, { size: "40" }],
 };
 
 describe("price in pesos", () => {
@@ -55,8 +51,8 @@ describe("product form", () => {
         color: "Celeste",
       },
       variants: [
-        { size: "38", stock: 2 },
-        { size: "40", stock: 0 },
+        { size: "38", stock: 1 },
+        { size: "40", stock: 1 },
       ],
     });
   });
@@ -65,17 +61,7 @@ describe("product form", () => {
     [{ name: "  " }, "nombre"],
     [{ price: "mucho" }, "precio"],
     [{ categoryId: "" }, "categoría"],
-    [{ sizes: [{ size: "", stock: "3" }] }, "sin talle"],
-    [{ sizes: [{ size: "38", stock: "1,5" }] }, "cantidad"],
-    [
-      {
-        sizes: [
-          { size: "m", stock: "1" },
-          { size: "M", stock: "1" },
-        ],
-      },
-      "repetido",
-    ],
+    [{ sizes: [{ size: "m" }, { size: "M" }] }, "repetido"],
   ])("explains what is wrong with %j", (change, word) => {
     expect(readForm({ ...values, ...change }).error).toContain(word);
   });
@@ -87,13 +73,13 @@ describe("product form", () => {
       price: 2500000,
       color: "",
       category: { id: "c1" },
-      variants: [{ size: "38", stock: 0 }],
+      variants: [{ size: "38", stock: 7 }],
     });
 
     expect(filled).toMatchObject({
       price: "25.000",
       categoryId: "c1",
-      sizes: [{ size: "38", stock: "0" }],
+      sizes: [{ size: "38" }],
     });
   });
 

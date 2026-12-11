@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "./api";
-import { readForm, toFormValues } from "./productRules";
+import { parsePrice, readForm, toFormValues } from "./productRules";
+import { missingFromForm } from "./statusRules";
+import { statusLabel } from "./productList";
 import { saveProduct } from "./saveProduct";
 import ProductPhotos from "./ProductPhotos";
+import ProductPreview from "./ProductPreview";
 import ProductStatus from "./ProductStatus";
 import SizesField from "./SizesField";
+import Toast from "./Toast";
+import UploadProgress from "./UploadProgress";
 import useColors from "./useColors";
 
 // A published product must stay complete
@@ -22,7 +27,11 @@ function ProductForm({ product, categories, justSaved = false }) {
   const [error, setError] = useState("");
   const [isSaved, setIsSaved] = useState(justSaved);
   const [isSaving, setIsSaving] = useState(false);
+  const [saveProgress, setSaveProgress] = useState(0);
   const [isDirty, setIsDirty] = useState(false);
+  const [images, setImages] = useState(product?.images ?? []);
+  const [status, setStatus] = useState(product?.status);
+  const [tab, setTab] = useState("data");
 
   function change(changes) {
     setValues((current) => ({ ...current, ...changes }));
@@ -43,7 +52,13 @@ function ProductForm({ product, categories, justSaved = false }) {
 
     setIsSaving(true);
     try {
-      const id = await saveProduct(api, productId, form, setProductId);
+      const id = await saveProduct(
+        api,
+        productId,
+        form,
+        setProductId,
+        setSaveProgress,
+      );
 
       if (!product) {
         navigate(`/admin/productos/${id}`, {
@@ -62,27 +77,51 @@ function ProductForm({ product, categories, justSaved = false }) {
 
   return (
     <>
-      <h1>{product ? "Editar producto" : "Nuevo producto"}</h1>
-      {product ? (
-        <ProductStatus
-          productId={product.id}
-          initialStatus={product.status}
-          hasUnsavedChanges={isDirty}
-        />
-      ) : (
+      <div className="admin-titlebar">
+        <h1>{product ? "Editar producto" : "Nuevo producto"}</h1>
+        {status && (
+          <span className={`admin-chip admin-chip--${status}`}>
+            {statusLabel(status)}
+          </span>
+        )}
+      </div>
+
+      {product && (
+        <div className="admin-tabs" role="tablist" aria-label="Secciones">
+          {[
+            ["data", "Datos"],
+            ["status", "Estado"],
+            ["photos", `Fotos (${images.length})`],
+          ].map(([key, label]) => (
+            <button
+              key={key}
+              id={`tab-${key}`}
+              type="button"
+              role="tab"
+              aria-selected={tab === key}
+              aria-controls={`panel-${key}`}
+              onClick={() => setTab(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {!product && (
         <p>
           Se guarda como borrador: todavía no se ve en la tienda. Después de
           guardarlo vas a poder agregar fotos y publicarlo.
         </p>
       )}
 
-      {product && (
-        <ProductPhotos
-          productId={product.id}
-          initialImages={product.images}
-        />
-      )}
-
+      <section
+        className="admin-section"
+        id="panel-data"
+        role="tabpanel"
+        aria-labelledby="tab-data"
+        hidden={tab !== "data"}
+      >
       <form className="admin-form" onSubmit={handleSubmit} noValidate>
         <label className="field">
           Nombre
@@ -131,7 +170,7 @@ function ProductForm({ product, categories, justSaved = false }) {
         )}
 
         <label className="field">
-          Descripción (opcional)
+          Descripción del producto (opcional)
           <textarea rows={4} maxLength={2000} {...field("description")} />
         </label>
 
@@ -140,24 +179,77 @@ function ProductForm({ product, categories, justSaved = false }) {
           onChange={(sizes) => change({ sizes })}
         />
 
+        <ProductPreview values={values} images={images} />
+
         {error && (
           <p className="admin-error" role="alert">
             {error}
           </p>
         )}
         {isSaved && (
-          <p className="admin-saved" role="status">
-            Cambios guardados.
-          </p>
+          <Toast message="Cambios guardados." onClose={() => setIsSaved(false)} />
+        )}
+
+        {isSaving && (
+          <UploadProgress label="Guardando cambios" fraction={saveProgress} />
         )}
 
         <button className="admin-btn admin-btn--primary" type="submit" disabled={isSaving}>
           {isSaving ? "Guardando…" : "Guardar"}
         </button>
-        <Link className="admin-btn admin-btn--secondary" to="/admin/productos">
+        <Link
+          className="admin-btn admin-btn--secondary"
+          to="/admin/productos"
+          onClick={(event) => {
+            // Came from the list: go back to it as it was (filter, page, position)
+            if (window.history.state?.idx > 0) {
+              event.preventDefault();
+              navigate(-1);
+            }
+          }}
+        >
           Volver a productos
         </Link>
       </form>
+      </section>
+
+      {product && (
+        <section
+          className="admin-section"
+          id="panel-photos"
+          role="tabpanel"
+          aria-labelledby="tab-photos"
+          hidden={tab !== "photos"}
+        >
+          <ProductPhotos
+            productId={product.id}
+            images={images}
+            onImages={setImages}
+          />
+        </section>
+      )}
+
+      {product && (
+        <section
+          className="admin-section"
+          id="panel-status"
+          role="tabpanel"
+          aria-labelledby="tab-status"
+          hidden={tab !== "status"}
+        >
+          <ProductStatus
+            productId={product.id}
+            status={status}
+            onStatus={setStatus}
+            hasUnsavedChanges={isDirty}
+            lacking={missingFromForm({
+              priceInCents: parsePrice(values.price),
+              category: categories.find(({ id }) => id === values.categoryId),
+              sizes: values.sizes,
+            })}
+          />
+        </section>
+      )}
     </>
   );
 }

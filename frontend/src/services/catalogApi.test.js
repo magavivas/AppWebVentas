@@ -100,6 +100,26 @@ describe("loadHomeBanner", () => {
       linkText: "Ver",
       linkTarget: "all",
       image: "",
+      mobileImage: "",
+    });
+  });
+
+  it("brings the picture framed for phones", async () => {
+    const fetchImpl = fakeFetch({
+      "api/home-banner": {
+        title: "Verano",
+        linkText: "Ver",
+        linkTarget: "all",
+        imageUrl: "https://cdn/wide.jpg",
+        mobileImageUrl: "https://cdn/tall.jpg",
+      },
+    });
+
+    await expect(
+      loadHomeBanner({ baseUrl: "api", fetchImpl }),
+    ).resolves.toMatchObject({
+      image: "https://cdn/wide.jpg",
+      mobileImage: "https://cdn/tall.jpg",
     });
   });
 });

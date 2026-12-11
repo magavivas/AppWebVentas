@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { primaryImage, productsQuery, stockSummary } from "./productList";
+import { primaryImage, productsQuery, sizesSummary } from "./productList";
 
 describe("admin product list", () => {
   it("leaves empty filters out of the query", () => {
@@ -17,13 +17,12 @@ describe("admin product list", () => {
     expect(primaryImage({ images: [] })).toBeNull();
   });
 
-  it("summarizes the stock", () => {
-    const summary = (...stocks) =>
-      stockSummary({ variants: stocks.map((stock) => ({ stock })) });
+  it("lists the sizes", () => {
+    const summary = (...sizes) =>
+      sizesSummary({ variants: sizes.map((size) => ({ size })) });
 
     expect(summary()).toBe("Sin talles");
-    expect(summary(0, 0)).toBe("Sin stock");
-    expect(summary(1, 0)).toBe("1 unidad");
-    expect(summary(2, 3)).toBe("5 unidades");
+    expect(summary("38")).toBe("Talles 38");
+    expect(summary("S", "M", "L")).toBe("Talles S, M, L");
   });
 });

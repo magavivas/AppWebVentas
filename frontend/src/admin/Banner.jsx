@@ -1,14 +1,29 @@
 import { useEffect, useState } from "react";
 import { api } from "./api";
+import BannerPreview from "./BannerPreview";
 import { readBanner, targetOptions } from "./bannerRules";
+import CropPhoto from "./CropPhoto";
 import LoadError from "./LoadError";
+import { BANNER_FRAMES } from "./photoCrop";
 import {
   BANNER_PHOTO_SIZE,
+  photoSize,
   resizeImage,
   UNREADABLE_PHOTO,
 } from "./resizeImage";
 import { uploadPhoto } from "./uploadPhoto";
+import Toast from "./Toast";
+import UploadProgress from "./UploadProgress";
 import useResource from "./useResource";
+
+// What the administrator may have changed in each of the two pictures:
+// undefined keeps the saved one, null removes it, { blob, url } replaces it
+function useFreed(item) {
+  useEffect(() => {
+    if (!item?.url) return;
+    return () => URL.revokeObjectURL(item.url);
+  }, [item]);
+}
 
 function BannerForm({ banner, categories }) {
   const [values, setValues] = useState({
@@ -16,20 +31,28 @@ function BannerForm({ banner, categories }) {
     linkText: banner.linkText,
     linkTarget: banner.linkTarget,
   });
-  const [savedUrl, setSavedUrl] = useState(banner.imageUrl);
-  // Not saved yet: { blob, url } for a new picture, "removed", or null
-  const [picture, setPicture] = useState(null);
+  const [saved, setSaved] = useState({
+    desktop: banner.imageUrl,
+    mobile: banner.mobileImageUrl,
+  });
+  const [pending, setPending] = useState({});
+  // The photo chosen in this visit, to frame it again without choosing it
+  const [source, setSource] = useState(null);
   const [error, setError] = useState("");
   const [isSaved, setIsSaved] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+  // The photo waiting to be framed, and how much of the upload is done
+  const [framing, setFraming] = useState(null);
+  const [progress, setProgress] = useState(null);
 
-  // Frees the preview once it is no longer shown
-  useEffect(() => {
-    if (!picture?.url) return;
-    return () => URL.revokeObjectURL(picture.url);
-  }, [picture]);
+  // Frees the previews once they are no longer shown
+  useFreed(pending.desktop);
+  useFreed(pending.mobile);
 
-  const preview = picture === "removed" ? null : (picture?.url ?? savedUrl);
+  const shown = (kind) =>
+    pending[kind] === undefined ? saved[kind] : (pending[kind]?.url ?? null);
+  const desktopImage = shown("desktop");
+  const mobileImage = shown("mobile");
 
   const field = (name) => ({
     value: values[name],
@@ -38,6 +61,27 @@ function BannerForm({ banner, categories }) {
       setIsSaved(false);
     },
   });
+
+  // Shows the frame of one screen and waits: the chosen rectangle, or null
+  const frame = (file, size, kind, number = 1, total = 1) =>
+    new Promise((resolve) => {
+      setFraming({
+        file,
+        size,
+        kind,
+        number,
+        total,
+        done(chosen) {
+          setFraming(null);
+          resolve(chosen);
+        },
+      });
+    });
+
+  async function cut(file, size, kind, crop) {
+    const blob = await resizeImage(file, BANNER_PHOTO_SIZE, crop);
+    return { blob, url: URL.createObjectURL(blob) };
+  }
 
   async function choose(event) {
     const [file] = event.target.files;
@@ -49,10 +93,36 @@ function BannerForm({ banner, categories }) {
     setIsSaved(false);
     setIsBusy(true);
     try {
-      const blob = await resizeImage(file, BANNER_PHOTO_SIZE);
-      setPicture({ blob, url: URL.createObjectURL(blob) });
+      const size = await photoSize(file);
+      const desktop = await frame(file, size, "desktop", 1, 2);
+      if (desktop) {
+        // Leaving the phone out keeps the frame of the computer for it
+        const mobile = await frame(file, size, "mobile", 2, 2);
+        setSource({ file, size });
+        setPending({
+          desktop: await cut(file, size, "desktop", desktop),
+          mobile: mobile ? await cut(file, size, "mobile", mobile) : null,
+        });
+      }
     } catch {
       setError(`${file.name}: ${UNREADABLE_PHOTO}`);
+    }
+    setIsBusy(false);
+  }
+
+  // Frames one of the two again, from the photo chosen in this visit
+  async function reframe(kind) {
+    setError("");
+    setIsBusy(true);
+    try {
+      const crop = await frame(source.file, source.size, kind);
+      if (crop) {
+        const item = await cut(source.file, source.size, kind, crop);
+        setPending((current) => ({ ...current, [kind]: item }));
+        setIsSaved(false);
+      }
+    } catch {
+      setError(UNREADABLE_PHOTO);
     }
     setIsBusy(false);
   }
@@ -66,39 +136,52 @@ function BannerForm({ banner, categories }) {
     setIsBusy(true);
     try {
       const changes = { ...form.banner };
-      if (picture === "removed") {
-        changes.imagePath = null;
-      } else if (picture) {
-        changes.imagePath = await uploadPhoto(picture.blob, {
-          purpose: "home-banner",
-        });
+      const uploads = [
+        ["imagePath", pending.desktop],
+        ["mobileImagePath", pending.mobile],
+      ].filter(([, item]) => item);
+      let done = 0;
+      for (const [name, item] of uploads) {
+        const before = done;
+        changes[name] = await uploadPhoto(
+          item.blob,
+          { purpose: "home-banner" },
+          (sent) => setProgress((before + sent) / uploads.length),
+        );
+        done += 1;
       }
-      const saved = await api.patch("/home-banner", changes);
-      setSavedUrl(saved.imageUrl);
-      setPicture(null);
+      if (pending.desktop === null) changes.imagePath = null;
+      if (pending.mobile === null) changes.mobileImagePath = null;
+
+      const result = await api.patch("/home-banner", changes);
+      setSaved({ desktop: result.imageUrl, mobile: result.mobileImageUrl });
+      setPending({});
       setIsSaved(true);
     } catch (failure) {
       setError(failure.message);
     }
+    setProgress(null);
     setIsBusy(false);
   }
 
   return (
     <form className="admin-form" onSubmit={handleSubmit} noValidate>
-      <div className="admin-banner">
-        {preview ? (
-          <img src={preview} alt="Foto de la portada" />
-        ) : (
-          <span>Sin foto</span>
-        )}
-      </div>
       <p>
-        El celular recorta los costados y la computadora arriba y abajo: dejá lo
-        importante en el centro.
+        La portada es la foto grande que se ve apenas se entra a la tienda, con
+        el título y el botón encima. La acomodás dos veces, una para la
+        computadora y otra para el celular, porque cada pantalla tiene otra
+        forma.
       </p>
 
+      <BannerPreview
+        image={desktopImage}
+        mobileImage={mobileImage}
+        title={values.title}
+        linkText={values.linkText}
+      />
+
       <label className="admin-btn admin-btn--secondary admin-upload">
-        {preview ? "Cambiar foto" : "Agregar foto"}
+        {desktopImage ? "Cambiar foto" : "Agregar foto"}
         <input
           type="file"
           accept="image/*"
@@ -106,13 +189,34 @@ function BannerForm({ banner, categories }) {
           onChange={choose}
         />
       </label>
-      {preview && (
+      {source && (
+        <div className="admin-actions">
+          <button
+            className="admin-btn admin-btn--secondary admin-btn--small"
+            type="button"
+            disabled={isBusy}
+            onClick={() => reframe("desktop")}
+          >
+            Reencuadrar para computadora
+          </button>
+          <button
+            className="admin-btn admin-btn--secondary admin-btn--small"
+            type="button"
+            disabled={isBusy}
+            onClick={() => reframe("mobile")}
+          >
+            Reencuadrar para celular
+          </button>
+        </div>
+      )}
+      {desktopImage && (
         <button
           className="admin-btn admin-btn--danger admin-btn--small"
           type="button"
           disabled={isBusy}
           onClick={() => {
-            setPicture(savedUrl ? "removed" : null);
+            setPending(saved.desktop || saved.mobile ? { desktop: null, mobile: null } : {});
+            setSource(null);
             setIsSaved(false);
           }}
         >
@@ -147,14 +251,24 @@ function BannerForm({ banner, categories }) {
         </p>
       )}
       {isSaved && (
-        <p className="admin-saved" role="status">
-          Portada guardada.
-        </p>
+        <Toast message="Portada guardada." onClose={() => setIsSaved(false)} />
+      )}
+
+      {progress !== null && (
+        <UploadProgress label="Subiendo las fotos de la portada" fraction={progress} />
       )}
 
       <button className="admin-btn admin-btn--primary" type="submit" disabled={isBusy}>
         {isBusy ? "Un momento…" : "Guardar"}
       </button>
+
+      {framing && (
+        <CropPhoto
+          key={framing.kind}
+          {...framing}
+          frame={BANNER_FRAMES[framing.kind]}
+        />
+      )}
     </form>
   );
 }

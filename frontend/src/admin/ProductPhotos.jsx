@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "./api";
 import CropPhoto from "./CropPhoto";
 import { imagesPayload, moveItem } from "./photoRules";
+import { PRODUCT_FRAME } from "./photoCrop";
 import {
   photoSize,
   PRODUCT_PHOTO_SIZE,
@@ -9,8 +10,19 @@ import {
   UNREADABLE_PHOTO,
 } from "./resizeImage";
 import { uploadPhoto } from "./uploadPhoto";
+import UploadProgress from "./UploadProgress";
 
-function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onDelete }) {
+function Photo({
+  image,
+  index,
+  total,
+  isBusy,
+  onMove,
+  onPrimary,
+  onDescribe,
+  onReplace,
+  onDelete,
+}) {
   const [text, setText] = useState(image.altText);
   const [isConfirming, setIsConfirming] = useState(false);
   const number = index + 1;
@@ -42,8 +54,8 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
       </div>
 
       <input
-        aria-label={`Descripción de la foto ${number}`}
-        placeholder="Descripción"
+        aria-label={`Qué se ve en la foto ${number}`}
+        placeholder="Qué se ve en la foto (opcional)"
         maxLength={200}
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -55,14 +67,14 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
 
       {isConfirming ? (
         <div className="admin-actions">
-          <span>¿Borrar?</span>
+          <span>¿Borrar la foto {number}?</span>
           <button
             className="admin-btn admin-btn--danger-solid admin-btn--small"
             type="button"
             disabled={isBusy}
             onClick={() => onDelete(image.id)}
           >
-            Sí
+            Sí, borrar
           </button>
           <button
             className="admin-btn admin-btn--secondary admin-btn--small"
@@ -84,13 +96,29 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
               Hacer principal
             </button>
           )}
+          <label
+            className="admin-btn admin-btn--secondary admin-btn--small admin-upload"
+            aria-disabled={isBusy}
+          >
+            Cambiar foto {number}
+            <input
+              type="file"
+              accept="image/*"
+              disabled={isBusy}
+              onChange={(event) => {
+                const [file] = event.target.files;
+                // Lets the same file be chosen again
+                event.target.value = "";
+                if (file) onReplace(image, file);
+              }}
+            />
+          </label>
           <button
             className="admin-btn admin-btn--danger admin-btn--small"
             type="button"
-            aria-label={`Borrar la foto ${number}`}
             onClick={() => setIsConfirming(true)}
           >
-            Borrar
+            Borrar foto {number}
           </button>
         </div>
       )}
@@ -98,10 +126,11 @@ function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onD
   );
 }
 
-function ProductPhotos({ productId, initialImages }) {
-  const [images, setImages] = useState(initialImages);
+// The list of photos belongs to the form, which also shows them in its preview
+function ProductPhotos({ productId, images, onImages }) {
   const [errors, setErrors] = useState([]);
-  const [progress, setProgress] = useState("");
+  // The photo being uploaded: { number, total, fraction }
+  const [progress, setProgress] = useState(null);
   const [isBusy, setIsBusy] = useState(false);
   // The photo waiting to be framed: { file, size, number, total, done }
   const [framing, setFraming] = useState(null);
@@ -120,7 +149,7 @@ function ProductPhotos({ productId, initialImages }) {
 
   async function refresh() {
     const product = await api.get(`/admin/products/${productId}`);
-    setImages(product.images);
+    onImages(product.images);
   }
 
   // Changes to the photos already uploaded
@@ -144,6 +173,51 @@ function ProductPhotos({ productId, initialImages }) {
       ),
     );
 
+  // Puts a new picture where an old one was, keeping its text and its place
+  async function replace(old, file) {
+    setIsBusy(true);
+    setErrors([]);
+    const report = (fraction) => setProgress({ number: 1, total: 1, fraction });
+    try {
+      let photo;
+      try {
+        const size = await photoSize(file);
+        const crop = await frame({ file, size, number: 1, total: 1 });
+        if (!crop) return;
+        report(0);
+        photo = await resizeImage(file, PRODUCT_PHOTO_SIZE, crop);
+      } catch {
+        setErrors([`${file.name}: ${UNREADABLE_PHOTO}`]);
+        return;
+      }
+      const path = await uploadPhoto(photo, { productId }, (sent) =>
+        report(sent * 0.9),
+      );
+      report(0.95);
+      const { images: added } = await api.post(`/products/${productId}/images`, {
+        path,
+        ...(old.altText && { altText: old.altText }),
+      });
+      const fresh = added.find(({ id }) => !images.some((one) => one.id === id));
+      // The new one takes the old one's place; the old one goes last, then out
+      const list = [
+        ...images.map((one) => (one.id === old.id ? fresh : one)),
+        old,
+      ];
+      await api.patch(
+        `/products/${productId}/images`,
+        imagesPayload(list, { primaryId: old.isPrimary ? fresh.id : undefined }),
+      );
+      await api.delete(`/storage/images/${old.id}`);
+    } catch (failure) {
+      setErrors([failure.message]);
+    } finally {
+      await refresh().catch(() => {});
+      setProgress(null);
+      setIsBusy(false);
+    }
+  }
+
   async function upload(event) {
     const files = [...event.target.files];
     // Lets the same file be chosen again
@@ -155,37 +229,46 @@ function ProductPhotos({ productId, initialImages }) {
     const failed = [];
     // One at a time: kinder to a phone connection, and keeps their order
     for (const [index, file] of files.entries()) {
+      const number = index + 1;
+      const total = files.length;
+      // Share of the whole batch, counting the photos already done
+      const report = (fraction) => setProgress({ number, total, fraction });
       let photo;
       try {
         const size = await photoSize(file);
-        const number = index + 1;
-        const crop = await frame({ file, size, number, total: files.length });
+        const crop = await frame({ file, size, number, total });
         if (!crop) continue;
-        setProgress(`Subiendo ${number} de ${files.length}…`);
+        report(0);
         photo = await resizeImage(file, PRODUCT_PHOTO_SIZE, crop);
       } catch {
         failed.push(`${file.name}: ${UNREADABLE_PHOTO}`);
         continue;
       }
       try {
-        const path = await uploadPhoto(photo, { productId });
+        // The last part is registering the photo
+        const path = await uploadPhoto(photo, { productId }, (sent) =>
+          report(sent * 0.9),
+        );
+        report(0.95);
         const product = await api.post(`/products/${productId}/images`, {
           path,
         });
-        setImages(product.images);
+        onImages(product.images);
       } catch (failure) {
         failed.push(`${file.name}: ${failure.message}`);
       }
     }
     setErrors(failed);
-    setProgress("");
+    setProgress(null);
     setIsBusy(false);
   }
 
   return (
     <section className="admin-photos" aria-label="Fotos">
-      <h2>Fotos</h2>
-      <p>Se guardan solas. La principal es la que se ve en el catálogo.</p>
+      <p>
+        Se guardan solas. La principal es la que se ve en el catálogo. El texto
+        de cada foto es opcional: sirve para quien no puede verla.
+      </p>
 
       {images.length > 0 && (
         <ul>
@@ -201,6 +284,7 @@ function ProductPhotos({ productId, initialImages }) {
               onDescribe={(id, value) =>
                 patch(images, { altText: { id, value } })
               }
+              onReplace={replace}
               onDelete={(id) =>
                 save(() => api.delete(`/storage/images/${id}`))
               }
@@ -216,7 +300,7 @@ function ProductPhotos({ productId, initialImages }) {
       ))}
 
       <label className="admin-btn admin-btn--secondary admin-upload">
-        {progress || "Agregar fotos"}
+        Agregar fotos
         <input
           type="file"
           accept="image/*"
@@ -226,7 +310,16 @@ function ProductPhotos({ productId, initialImages }) {
         />
       </label>
 
-      {framing && <CropPhoto key={framing.number} {...framing} />}
+      {progress && (
+        <UploadProgress
+          label={`Subiendo foto ${progress.number} de ${progress.total}`}
+          fraction={(progress.number - 1 + progress.fraction) / progress.total}
+        />
+      )}
+
+      {framing && (
+        <CropPhoto key={framing.number} {...framing} frame={PRODUCT_FRAME} />
+      )}
     </section>
   );
 }

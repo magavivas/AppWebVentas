@@ -20,6 +20,8 @@ export const HOME_BANNER = {
   linkText: "Ver colección",
   linkTarget: "all", // "all", "new" or a category slug
   image: "",
+  // The same picture framed for phones; optional
+  mobileImage: "",
 };
 
 // Fixed block at the bottom of the home page.
