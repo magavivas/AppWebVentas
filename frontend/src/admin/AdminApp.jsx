@@ -1,6 +1,8 @@
-import { Link } from "react-router-dom";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
+import AdminHome from "./AdminHome";
 import AdminLayout from "./AdminLayout";
 import { isAuthConfigured, signOut } from "./auth";
+import Categories from "./Categories";
 import Login from "./Login";
 import useAdminAccess from "./useAdminAccess";
 import "./admin.css";
@@ -49,11 +51,11 @@ function Panel() {
 
   return (
     <AdminLayout>
-      <h1>Panel de Malva</h1>
-      <p>
-        Ya ingresaste. Desde acá vas a poder administrar las categorías, los
-        productos y la portada.
-      </p>
+      <Routes>
+        <Route index element={<AdminHome />} />
+        <Route path="categorias" element={<Categories />} />
+        <Route path="*" element={<Navigate to="/admin" replace />} />
+      </Routes>
     </AdminLayout>
   );
 }

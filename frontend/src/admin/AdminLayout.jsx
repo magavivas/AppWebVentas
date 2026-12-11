@@ -1,8 +1,11 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import Logo from "../components/Logo/Logo";
 import { signOut } from "./auth";
 
 function AdminLayout({ children }) {
+  const { pathname } = useLocation();
+  const isHome = pathname.replace(/\/$/, "") === "/admin";
+
   return (
     <>
       <header className="admin-header">
@@ -16,7 +19,14 @@ function AdminLayout({ children }) {
           </button>
         </nav>
       </header>
-      <main className="admin-main">{children}</main>
+      <main className="admin-main">
+        {!isHome && (
+          <Link className="admin-back" to="/admin">
+            ← Panel
+          </Link>
+        )}
+        {children}
+      </main>
     </>
   );
 }

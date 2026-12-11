@@ -98,3 +98,114 @@
   margin-top: 12px;
   color: var(--mute);
 }
+
+.admin-back {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--mute);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.admin-menu,
+.admin-list {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-menu a {
+  display: block;
+  padding: 20px;
+  border: 1px solid var(--lilac-2);
+  text-decoration: none;
+}
+
+.admin-menu a:hover {
+  background: var(--lilac-0);
+}
+
+.admin-menu strong,
+.admin-item strong {
+  display: block;
+  font-weight: 500;
+}
+
+.admin-menu span,
+.admin-item span {
+  color: var(--mute);
+  font-size: 14px;
+}
+
+.admin-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.admin-inline input {
+  flex: 1 1 200px;
+  min-width: 0;
+  min-height: 50px;
+  padding: 0 14px;
+  border: 1px solid var(--lilac-3);
+  border-radius: 0;
+  font-size: 16px;
+}
+
+.admin-main .admin-error {
+  margin-top: 14px;
+  color: #8c2f39;
+}
+
+.admin-item {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--lilac-1);
+}
+
+.admin-item .admin-inline {
+  margin-top: 0;
+}
+
+.admin-item__title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-arrows {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-arrows button {
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--lilac-2);
+  background: #fff;
+  font-size: 18px;
+}
+
+.admin-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 22px;
+  margin-top: 10px;
+}
+
+.admin-actions .text-button {
+  min-height: 40px;
+}
+
+.admin-danger {
+  color: #8c2f39;
+}
