@@ -6,11 +6,15 @@ const FILE_NAME = new RegExp(
 );
 
 // Each product has its own folder, and every upload gets a new name
+export function productFolder(productId: string) {
+  return `products/${productId.toLowerCase()}`;
+}
+
 export function newProductImagePath(productId: string, type: ImageType) {
-  return `products/${productId.toLowerCase()}/${randomUUID()}.${IMAGE_EXTENSIONS[type]}`;
+  return `${productFolder(productId)}/${randomUUID()}.${IMAGE_EXTENSIONS[type]}`;
 }
 
 export function isProductImagePath(path: string, productId: string) {
-  const folder = `products/${productId.toLowerCase()}/`;
+  const folder = `${productFolder(productId)}/`;
   return path.startsWith(folder) && FILE_NAME.test(path.slice(folder.length));
 }

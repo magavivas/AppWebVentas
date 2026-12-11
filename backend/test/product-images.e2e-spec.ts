@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -47,6 +47,7 @@ describe('Product images (e2e)', () => {
     create: vi.fn(),
     update: vi.fn(),
     updateMany: vi.fn(),
+    delete: vi.fn(),
   };
   const prisma = {
     product: { findUnique: vi.fn(), update: vi.fn() },
@@ -164,6 +165,57 @@ describe('Product images (e2e)', () => {
 
     await send('post', { path: PATH }).expect(404);
     expect(storage.remove).toHaveBeenCalledWith([PATH]);
+  });
+
+  const remove = () =>
+    request(app.getHttpServer())
+      .delete(`/api/v1/storage/images/${FIRST}`)
+      .set('Authorization', `Bearer ${token}`);
+
+  it('deletes the file and promotes the next image', async () => {
+    productImage.findUnique.mockResolvedValue({
+      productId: ID,
+      storagePath: PATH,
+    });
+    productImage.delete.mockResolvedValue({ isPrimary: true });
+    productImage.findFirst.mockResolvedValue({ id: SECOND });
+
+    await remove().expect(204);
+    expect(storage.remove).toHaveBeenCalledWith([PATH]);
+    expect(productImage.update).toHaveBeenCalledWith({
+      where: { id: SECOND },
+      data: { isPrimary: true },
+    });
+  });
+
+  it('keeps the primary image when deleting another one', async () => {
+    productImage.findUnique.mockResolvedValue({
+      productId: ID,
+      storagePath: PATH,
+    });
+    productImage.delete.mockResolvedValue({ isPrimary: false });
+
+    await remove().expect(204);
+    expect(productImage.update).not.toHaveBeenCalled();
+  });
+
+  it('keeps the image when its file cannot be removed', async () => {
+    productImage.findUnique.mockResolvedValue({
+      productId: ID,
+      storagePath: PATH,
+    });
+    storage.remove.mockRejectedValue(new ServiceUnavailableException());
+
+    await remove().expect(503);
+    expect(productImage.delete).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 to an unknown image and 401 without a token', async () => {
+    await remove().expect(404);
+    await request(app.getHttpServer())
+      .delete(`/api/v1/storage/images/${FIRST}`)
+      .expect(401);
+    expect(storage.remove).not.toHaveBeenCalled();
   });
 
   it('reorders and changes the primary image', async () => {

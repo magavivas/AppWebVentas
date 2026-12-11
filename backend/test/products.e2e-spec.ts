@@ -1,4 +1,4 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
@@ -8,6 +8,7 @@ import { setupApp } from '../src/app.setup.js';
 import { TOKEN_KEYS } from '../src/auth/token-keys.js';
 import { PrismaService } from '../src/database/prisma.service.js';
 
+import { StorageService } from '../src/storage/storage.service.js';
 import { AUTH_ENV, createTestAuth } from './support/auth.js';
 
 const ID = '3f0c8f52-0d3a-4a53-9a0e-0d5f5b7f1a11';
@@ -39,6 +40,7 @@ describe('Products admin (e2e)', () => {
     delete: vi.fn(),
   };
   const category = { findUnique: vi.fn() };
+  const storage = { removeFolder: vi.fn(), publicUrl: vi.fn() };
 
   let auth: Awaited<ReturnType<typeof createTestAuth>>;
   let token: string;
@@ -59,6 +61,8 @@ describe('Products admin (e2e)', () => {
       .useValue({ get: (key: string) => env[key] })
       .overrideProvider(TOKEN_KEYS)
       .useValue(auth.keys)
+      .overrideProvider(StorageService)
+      .useValue(storage)
       .compile();
 
     app = moduleRef.createNestApplication();
@@ -313,5 +317,14 @@ describe('Products admin (e2e)', () => {
 
     await http().delete(`/api/v1/products/${ID}`).expect(204);
     expect(product.delete).toHaveBeenCalledWith({ where: { id: ID } });
+    expect(storage.removeFolder).toHaveBeenCalledWith(`products/${ID}`);
+  });
+
+  it('keeps the draft when its files cannot be removed', async () => {
+    product.findUnique.mockResolvedValue({ status: 'DRAFT' });
+    storage.removeFolder.mockRejectedValue(new ServiceUnavailableException());
+
+    await http().delete(`/api/v1/products/${ID}`).expect(503);
+    expect(product.delete).not.toHaveBeenCalled();
   });
 });

@@ -43,6 +43,17 @@ export class StorageService {
     }
   }
 
+  // Also removes files that were uploaded but never registered
+  async removeFolder(folder: string): Promise<void> {
+    const { data, error } = await this.bucket().list(folder, { limit: 1000 });
+    if (error) {
+      this.fail(error.message);
+    }
+    if (data.length > 0) {
+      await this.remove(data.map((file) => `${folder}/${file.name}`));
+    }
+  }
+
   // Address anyone can use to see the file: the bucket is public for reading
   publicUrl(path: string): string {
     const url = this.config.get<string>('SUPABASE_URL') ?? '';

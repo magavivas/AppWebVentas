@@ -22,6 +22,7 @@ import {
   toProductResponse,
 } from './product.mapper.js';
 import { publishProblems } from './publish-rules.js';
+import { productFolder } from '../storage/image-path.js';
 import { StorageService } from '../storage/storage.service.js';
 
 // The store only sees published products of active categories
@@ -187,6 +188,8 @@ export class ProductsService {
       );
     }
 
+    // Files first: if the storage fails, the draft stays and can be retried
+    await this.storage.removeFolder(productFolder(id));
     await this.prisma.product.delete({ where: { id } });
   }
 

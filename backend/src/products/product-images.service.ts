@@ -95,6 +95,37 @@ export class ProductImagesService {
     return this.products.findOne(productId);
   }
 
+  async remove(imageId: string) {
+    const image = await this.prisma.productImage.findUnique({
+      where: { id: imageId },
+      select: { productId: true, storagePath: true },
+    });
+    if (!image) {
+      throw new NotFoundException('Image not found');
+    }
+
+    // File first: if the storage fails, nothing changes and it can be retried
+    await this.storage.remove([image.storagePath]);
+
+    await this.withLockedProduct(image.productId, async (tx) => {
+      const deleted = await tx.productImage.delete({ where: { id: imageId } });
+      if (!deleted.isPrimary) {
+        return;
+      }
+      const next = await tx.productImage.findFirst({
+        where: { productId: image.productId },
+        orderBy: { position: 'asc' },
+        select: { id: true },
+      });
+      if (next) {
+        await tx.productImage.update({
+          where: { id: next.id },
+          data: { isPrimary: true },
+        });
+      }
+    });
+  }
+
   // Runs image changes one at a time for each product, so two uploads at once
   // cannot take the same position or both become primary.
   private withLockedProduct(
