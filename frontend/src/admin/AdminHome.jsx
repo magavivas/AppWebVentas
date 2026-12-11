@@ -42,6 +42,12 @@ function AdminHome() {
             <span>Crear, ordenar y ocultar</span>
           </Link>
         </li>
+        <li>
+          <Link to="/admin/portada">
+            <strong>Portada</strong>
+            <span>Foto, título y botón del inicio</span>
+          </Link>
+        </li>
       </ul>
     </>
   );

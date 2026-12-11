@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { api } from "./api";
 import { imagesPayload, moveItem } from "./photoRules";
-import { PRODUCT_PHOTO_SIZE, resizeImage } from "./resizeImage";
+import {
+  PRODUCT_PHOTO_SIZE,
+  resizeImage,
+  UNREADABLE_PHOTO,
+} from "./resizeImage";
 import { uploadPhoto } from "./uploadPhoto";
-
-const UNREADABLE =
-  "no se pudo leer. Probá con una foto JPG o PNG (en iPhone: Ajustes > Cámara > Formatos > Más compatible).";
 
 function Photo({ image, index, total, isBusy, onMove, onPrimary, onDescribe, onDelete }) {
   const [text, setText] = useState(image.altText);
@@ -143,7 +144,7 @@ function ProductPhotos({ productId, initialImages }) {
       try {
         photo = await resizeImage(file, PRODUCT_PHOTO_SIZE);
       } catch {
-        failed.push(`${file.name}: ${UNREADABLE}`);
+        failed.push(`${file.name}: ${UNREADABLE_PHOTO}`);
         continue;
       }
       try {

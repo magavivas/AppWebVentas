@@ -1,6 +1,11 @@
 // Photos are made smaller in the browser before uploading them.
 
 export const PRODUCT_PHOTO_SIZE = 1600;
+// The banner covers the whole screen
+export const BANNER_PHOTO_SIZE = 2400;
+
+export const UNREADABLE_PHOTO =
+  "no se pudo leer. Probá con una foto JPG o PNG (en iPhone: Ajustes > Cámara > Formatos > Más compatible).";
 
 // Size that fits within `max` on the long side. Never enlarges.
 export function fitWithin(width, height, max) {

@@ -2,6 +2,7 @@ import { Link, Navigate, Route, Routes } from "react-router-dom";
 import AdminHome from "./AdminHome";
 import AdminLayout from "./AdminLayout";
 import { isAuthConfigured, signOut } from "./auth";
+import Banner from "./Banner";
 import Categories from "./Categories";
 import Login from "./Login";
 import ProductEditor from "./ProductEditor";
@@ -59,6 +60,7 @@ function Panel() {
         <Route path="productos/nuevo" element={<ProductEditor />} />
         <Route path="productos/:id" element={<ProductEditor />} />
         <Route path="categorias" element={<Categories />} />
+        <Route path="portada" element={<Banner />} />
         <Route path="*" element={<Navigate to="/admin" replace />} />
       </Routes>
     </AdminLayout>
