@@ -147,10 +147,12 @@ function ProductDetailContent({ product, onAddToCart }) {
           </a>
 
           <div className="accordion">
-            <details open>
-              <summary>Descripción</summary>
-              <p>{product.description}</p>
-            </details>
+            {product.description && (
+              <details open>
+                <summary>Descripción</summary>
+                <p>{product.description}</p>
+              </details>
+            )}
             <details>
               <summary>Guía de talles</summary>
               <SizeGuide />
