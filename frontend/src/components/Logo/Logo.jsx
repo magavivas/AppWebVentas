@@ -10,7 +10,8 @@ function Logo({ className = "", onClick }) {
       onClick={onClick}
       aria-label={`${STORE_NAME}, inicio`}
     >
-      <b>MALVA</b>
+      {/* The name of the brand, drawn from its logo in the color of the text */}
+      <span className="logo__mark" aria-hidden="true" />
       <small>store</small>
     </Link>
   );
