@@ -17,7 +17,7 @@ The prototype design listed for this sprint is already applied.
 - The catalog is loaded once per visit: categories, home banner and every
   published product, in pages of 50. A change made in the panel appears after
   reloading the store.
-- `services/catalog.js` stays the only place that knows the API. It converts each
+- `services/catalogApi.js` is the only place that knows the API. It converts each
   response to what the components use: price in pesos, category slug and a list
   of picture addresses with the primary one first.
 - Search and filters keep running in the browser.
