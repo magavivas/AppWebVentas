@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
 import CartDrawer from "./components/CartDrawer/CartDrawer";
 import Footer from "./components/Footer/Footer";
@@ -14,6 +14,9 @@ import { getCategories } from "./services/catalog";
 import { normalizeText } from "./utils/normalizeText";
 import { categoryPath } from "./utils/storeLinks";
 
+// Downloaded only when opened, so customers never load the panel
+const AdminApp = lazy(() => import("./admin/AdminApp"));
+
 // Links shared before the redesign looked like /?categoria=Jeans.
 function HomeRoute() {
   const [searchParams] = useSearchParams();
@@ -26,7 +29,8 @@ function HomeRoute() {
   );
 }
 
-function App() {
+// The store, with its menu, cart and footer
+function Store() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
@@ -48,8 +52,6 @@ function App() {
 
   return (
     <>
-      <ScrollToTop />
-
       <Navbar
         cartItemsCount={cartItemsCount}
         onOpenMenu={() => setIsMenuOpen(true)}
@@ -89,6 +91,26 @@ function App() {
       </Routes>
 
       <Footer />
+    </>
+  );
+}
+
+function App() {
+  return (
+    <>
+      <ScrollToTop />
+
+      <Routes>
+        <Route
+          path="/admin/*"
+          element={
+            <Suspense fallback={null}>
+              <AdminApp />
+            </Suspense>
+          }
+        />
+        <Route path="*" element={<Store />} />
+      </Routes>
     </>
   );
 }

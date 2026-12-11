@@ -68,7 +68,8 @@ function Footer() {
         </div>
 
         <p className="footer__legal">
-          © {new Date().getFullYear()} {STORE_NAME}
+          © {new Date().getFullYear()} {STORE_NAME} ·{" "}
+          <Link to="/admin">Acceso administración</Link>
         </p>
       </footer>
 
