@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
+import { syncCart } from "../utils/syncCart";
 
 const CART_STORAGE_KEY = "malva-store:cart";
+// What changed in the cart, kept until the customer has seen it
+const NOTICES_STORAGE_KEY = "malva-store:cart-notices";
 
 // The same product in a different size is a separate cart line.
 function isSameLine(item, productId, size) {
@@ -62,29 +65,61 @@ function loadCart() {
   }
 }
 
-function saveCart(items) {
+function loadNotices() {
   try {
-    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
+    const saved = JSON.parse(window.localStorage.getItem(NOTICES_STORAGE_KEY));
+    return Array.isArray(saved)
+      ? saved.filter((notice) => typeof notice === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function save(key, value) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
     // If the browser cannot save (private mode, quota full),
     // the cart keeps working in memory.
   }
 }
 
-function useCart() {
+// `products` is the loaded catalog, or null while there is none
+function useCart(products = null) {
   // Restore the saved cart on startup.
   const [cartItems, setCartItems] = useState(loadCart);
+  const [notices, setNotices] = useState(loadNotices);
+  const [syncedWith, setSyncedWith] = useState(null);
+
+  // Checked once for each catalog that arrives, not on every change of the cart:
+  // two tabs with different catalogs would keep correcting each other.
+  if (products && products !== syncedWith) {
+    setSyncedWith(products);
+    const result = syncCart(cartItems, products);
+    if (result.items !== cartItems) setCartItems(result.items);
+    if (result.notices.length > 0) {
+      setNotices([...new Set([...notices, ...result.notices])]);
+    }
+  }
 
   // Persist every cart change to localStorage.
   useEffect(() => {
-    saveCart(cartItems);
+    save(CART_STORAGE_KEY, cartItems);
   }, [cartItems]);
+
+  useEffect(() => {
+    save(NOTICES_STORAGE_KEY, notices);
+  }, [notices]);
 
   // Stay in sync when the cart changes in another tab.
   useEffect(() => {
     function handleStorageChange(event) {
       if (event.key === CART_STORAGE_KEY || event.key === null) {
         setCartItems(loadCart());
+      }
+      if (event.key === NOTICES_STORAGE_KEY || event.key === null) {
+        setNotices(loadNotices());
       }
     }
 
@@ -139,6 +174,7 @@ function useCart() {
 
   function clearCart() {
     setCartItems([]);
+    setNotices([]);
   }
 
   // Totals are always derived from price and quantity, so they never go
@@ -161,6 +197,8 @@ function useCart() {
     removeFromCart,
     updateQuantity,
     clearCart,
+    notices,
+    dismissNotices: () => setNotices([]),
   };
 }
 

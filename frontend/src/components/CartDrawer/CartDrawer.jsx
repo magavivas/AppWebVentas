@@ -17,6 +17,8 @@ function CartDrawer({
   onUpdateQuantity,
   onRemoveFromCart,
   onClearCart,
+  notices,
+  onDismissNotices,
 }) {
   // Emptying the cart takes two clicks.
   const [isConfirming, setIsConfirming] = useState(false);
@@ -44,6 +46,19 @@ function CartDrawer({
           <Icon name="close" />
         </button>
       </div>
+
+      {notices.length > 0 && (
+        <div className="cart__notices" role="alert">
+          <ul>
+            {notices.map((notice) => (
+              <li key={notice}>{notice}</li>
+            ))}
+          </ul>
+          <button className="text-button" type="button" onClick={onDismissNotices}>
+            Entendido
+          </button>
+        </div>
+      )}
 
       {cartItems.length === 0 ? (
         <div className="cart__empty">

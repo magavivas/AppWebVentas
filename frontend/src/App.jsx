@@ -34,7 +34,7 @@ function HomeRoute() {
 function Store() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const { getCategories } = useCatalog();
+  const { getCategories, getProducts, status } = useCatalog();
 
   const {
     cartItems,
@@ -44,7 +44,9 @@ function Store() {
     removeFromCart,
     updateQuantity,
     clearCart,
-  } = useCart();
+    notices,
+    dismissNotices,
+  } = useCart(status === "ready" ? getProducts() : null);
 
   // The cart opens to confirm what was just added.
   function handleAddToCart(item) {
@@ -75,6 +77,8 @@ function Store() {
         onUpdateQuantity={updateQuantity}
         onRemoveFromCart={removeFromCart}
         onClearCart={clearCart}
+        notices={notices}
+        onDismissNotices={dismissNotices}
       />
 
       <Routes>

@@ -78,3 +78,21 @@
   font-size: 26px;
   font-weight: 400;
 }
+
+/* What changed since the customer saved the cart */
+.cart__notices {
+  max-height: 35%;
+  overflow: auto;
+  padding: 14px 24px;
+  background: var(--lilac-1);
+  font-size: 14px;
+}
+
+.cart__notices ul {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+
+.cart__notices li + li {
+  margin-top: 6px;
+}

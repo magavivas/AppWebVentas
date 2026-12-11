@@ -36,8 +36,9 @@ When the catalog loads:
 | Product no longer published, or size removed or sold out | Removed from the cart |
 | Name, price or picture changed | Updated to the current one |
 
-The cart says what changed, so the order sent by WhatsApp is never silently
-different. Nothing is removed if the catalog could not be loaded.
+The cart says what was removed and which names or prices changed, so the order
+sent by WhatsApp is never silently different. The message stays until the
+customer closes it. Nothing is removed if the catalog could not be loaded.
 
 ## Steps
 
