@@ -1,17 +1,26 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "./api";
 
 // Data of one API route, with a way to ask for it again
 export default function useResource(path) {
   const [state, setState] = useState({});
+  const latest = useRef(0);
 
   const reload = useCallback(async () => {
+    // A slow answer to an older request must not replace a newer one
+    const request = ++latest.current;
     try {
       const data = await api.get(path);
-      setState({ data });
+      if (request === latest.current) setState({ path, data });
     } catch (error) {
-      // What was already shown stays on screen
-      setState((current) => ({ ...current, error }));
+      if (request === latest.current) {
+        // What was already shown for this route stays on screen
+        setState((current) => ({
+          path,
+          data: current.path === path ? current.data : undefined,
+          error,
+        }));
+      }
       throw error;
     }
   }, [path]);
@@ -21,5 +30,8 @@ export default function useResource(path) {
     reload().catch(() => {});
   }, [reload]);
 
-  return { ...state, reload };
+  // While another route loads, nothing from the previous one is returned
+  const current = state.path === path ? state : {};
+
+  return { data: current.data, error: current.error, reload };
 }
