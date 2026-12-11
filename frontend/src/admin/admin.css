@@ -573,3 +573,78 @@
 .admin-main .admin-form p {
   margin-top: 0;
 }
+
+/* Framing a photo before uploading it */
+.admin-crop {
+  width: min(92vw, 380px);
+  max-height: 96dvh;
+  padding: 18px;
+  border: 0;
+  text-align: center;
+}
+
+.admin-crop[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.admin-crop::backdrop {
+  background: #1d1420b3;
+}
+
+.admin-crop h2 {
+  margin: 0;
+}
+
+.admin-main .admin-crop p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.admin-crop__frame {
+  position: relative;
+  flex: none;
+  /* Smaller on short screens so the buttons stay visible */
+  width: min(100%, max(180px, (96dvh - 310px) * 0.8));
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: var(--lilac-0);
+  cursor: grab;
+  /* Dragging moves the photo instead of scrolling the page */
+  touch-action: none;
+  user-select: none;
+}
+
+.admin-crop__frame img {
+  position: absolute;
+  max-width: none;
+  pointer-events: none;
+}
+
+.admin-crop__square {
+  position: absolute;
+  inset: 10% 0;
+  border-block: 1px dashed #fff;
+  box-shadow: 0 0 0 1px #1d142040;
+  pointer-events: none;
+}
+
+.admin-crop__zoom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.admin-crop__zoom input {
+  flex: 1;
+}
+
+.admin-crop .button {
+  flex: none;
+  width: 100%;
+}

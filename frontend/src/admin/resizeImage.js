@@ -16,13 +16,29 @@ export function fitWithin(width, height, max) {
   };
 }
 
-// Returns a JPEG. Fails when the browser cannot read the file.
-export async function resizeImage(file, max) {
-  // "from-image" keeps phone photos the right way up
-  const bitmap = await createImageBitmap(file, {
-    imageOrientation: "from-image",
-  });
-  const { width, height } = fitWithin(bitmap.width, bitmap.height, max);
+// "from-image" keeps phone photos the right way up
+const decode = (file) =>
+  createImageBitmap(file, { imageOrientation: "from-image" });
+
+// Fails when the browser cannot read the file
+export async function photoSize(file) {
+  const bitmap = await decode(file);
+  const size = { width: bitmap.width, height: bitmap.height };
+  bitmap.close();
+  return size;
+}
+
+// Returns a JPEG of the whole picture, or of the `crop` rectangle of it.
+// Fails when the browser cannot read the file.
+export async function resizeImage(file, max, crop) {
+  const bitmap = await decode(file);
+  const area = crop ?? {
+    x: 0,
+    y: 0,
+    width: bitmap.width,
+    height: bitmap.height,
+  };
+  const { width, height } = fitWithin(area.width, area.height, max);
 
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -31,7 +47,17 @@ export async function resizeImage(file, max) {
   // JPEG has no transparency: without this it would turn black
   context.fillStyle = "#fff";
   context.fillRect(0, 0, width, height);
-  context.drawImage(bitmap, 0, 0, width, height);
+  context.drawImage(
+    bitmap,
+    area.x,
+    area.y,
+    area.width,
+    area.height,
+    0,
+    0,
+    width,
+    height,
+  );
   bitmap.close();
 
   return new Promise((resolve, reject) => {

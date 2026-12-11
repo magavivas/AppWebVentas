@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { api } from "./api";
+import CropPhoto from "./CropPhoto";
 import { imagesPayload, moveItem } from "./photoRules";
 import {
+  photoSize,
   PRODUCT_PHOTO_SIZE,
   resizeImage,
   UNREADABLE_PHOTO,
@@ -101,6 +103,20 @@ function ProductPhotos({ productId, initialImages }) {
   const [errors, setErrors] = useState([]);
   const [progress, setProgress] = useState("");
   const [isBusy, setIsBusy] = useState(false);
+  // The photo waiting to be framed: { file, size, number, total, done }
+  const [framing, setFraming] = useState(null);
+
+  // Shows the frame and waits: the chosen rectangle, or null to leave it out
+  const frame = (photo) =>
+    new Promise((resolve) => {
+      setFraming({
+        ...photo,
+        done(crop) {
+          setFraming(null);
+          resolve(crop);
+        },
+      });
+    });
 
   async function refresh() {
     const product = await api.get(`/admin/products/${productId}`);
@@ -139,10 +155,14 @@ function ProductPhotos({ productId, initialImages }) {
     const failed = [];
     // One at a time: kinder to a phone connection, and keeps their order
     for (const [index, file] of files.entries()) {
-      setProgress(`Subiendo ${index + 1} de ${files.length}…`);
       let photo;
       try {
-        photo = await resizeImage(file, PRODUCT_PHOTO_SIZE);
+        const size = await photoSize(file);
+        const number = index + 1;
+        const crop = await frame({ file, size, number, total: files.length });
+        if (!crop) continue;
+        setProgress(`Subiendo ${number} de ${files.length}…`);
+        photo = await resizeImage(file, PRODUCT_PHOTO_SIZE, crop);
       } catch {
         failed.push(`${file.name}: ${UNREADABLE_PHOTO}`);
         continue;
@@ -205,6 +225,8 @@ function ProductPhotos({ productId, initialImages }) {
           onChange={upload}
         />
       </label>
+
+      {framing && <CropPhoto key={framing.number} {...framing} />}
     </section>
   );
 }
