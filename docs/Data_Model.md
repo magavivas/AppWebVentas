@@ -166,6 +166,21 @@ are additions to the original plan: the admin panel needs them.
 
 Admin responses add `status`, `createdAt` and `updatedAt`.
 
+`GET /home-banner` (`imageUrl` is `null` without a picture):
+
+```json
+{ "title": "Nueva temporada", "linkText": "Ver colección", "linkTarget": "all", "imageUrl": null }
+```
+
+Image requests:
+
+| Request | Body |
+|---|---|
+| `POST /storage/upload-url` | `contentType`, and `productId` or `purpose: "home-banner"`. Returns `path` and `uploadUrl` |
+| `POST /products/:id/images` | `path`, optional `altText` |
+| `PATCH /products/:id/images` | `images`: every image as `{ id, altText?, isPrimary? }`, in gallery order |
+| `PATCH /home-banner` | Any of `title`, `linkText`, `linkTarget`, `imagePath` (`null` removes the picture) |
+
 Lists:
 
 ```json

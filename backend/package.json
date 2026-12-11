@@ -15,6 +15,7 @@
     "start:prod": "node dist/main.js",
     "lint": "oxlint src/ test/ scripts/",
     "login": "node --env-file=.env scripts/login.mjs",
+    "walkthrough": "node --env-file=.env scripts/walkthrough.mjs",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",

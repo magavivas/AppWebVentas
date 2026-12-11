@@ -5,6 +5,8 @@ It also adds the product color and the editable home banner that the store
 prototype needs.
 Contract and rules: [Data_Model.md](Data_Model.md).
 
+Status: **completed**.
+
 **Out of scope:** the login screen and image screens (Sprint 4), password recovery
 inside the app (it is reset from the Supabase dashboard).
 
