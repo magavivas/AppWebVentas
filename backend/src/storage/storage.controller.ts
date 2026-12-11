@@ -1,4 +1,3 @@
-import { randomUUID } from 'node:crypto';
 import {
   Body,
   Controller,
@@ -11,7 +10,7 @@ import { AdminGuard } from '../auth/admin.guard.js';
 import { ApiResponses } from '../common/api-responses.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { UploadUrlDto } from './dto/upload-url.dto.js';
-import { IMAGE_EXTENSIONS } from './image-types.js';
+import { newProductImagePath } from './image-path.js';
 import { StorageService } from './storage.service.js';
 
 @ApiTags('storage (admin)')
@@ -40,8 +39,7 @@ export class StorageController {
       throw new NotFoundException('Product not found');
     }
 
-    const extension = IMAGE_EXTENSIONS[contentType];
-    const path = `products/${product.id}/${randomUUID()}.${extension}`;
+    const path = newProductImagePath(product.id, contentType);
     return { path, uploadUrl: await this.storage.createUploadUrl(path) };
   }
 }

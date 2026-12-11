@@ -24,6 +24,31 @@ export class StorageService {
     return data.signedUrl;
   }
 
+  async exists(path: string): Promise<boolean> {
+    const slash = path.lastIndexOf('/');
+    const name = path.slice(slash + 1);
+    const { data, error } = await this.bucket().list(path.slice(0, slash), {
+      search: name,
+    });
+    if (error) {
+      this.fail(error.message);
+    }
+    return data.some((file) => file.name === name);
+  }
+
+  async remove(paths: string[]): Promise<void> {
+    const { error } = await this.bucket().remove(paths);
+    if (error) {
+      this.fail(error.message);
+    }
+  }
+
+  // Address anyone can use to see the file: the bucket is public for reading
+  publicUrl(path: string): string {
+    const url = this.config.get<string>('SUPABASE_URL') ?? '';
+    return `${url}/storage/v1/object/public/${IMAGE_BUCKET}/${path}`;
+  }
+
   private bucket() {
     const url = this.config.get<string>('SUPABASE_URL');
     const key = this.config.get<string>('SUPABASE_SECRET_KEY');

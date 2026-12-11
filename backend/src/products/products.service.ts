@@ -22,6 +22,7 @@ import {
   toProductResponse,
 } from './product.mapper.js';
 import { publishProblems } from './publish-rules.js';
+import { StorageService } from '../storage/storage.service.js';
 
 // The store only sees published products of active categories
 const PUBLIC_WHERE = {
@@ -31,12 +32,21 @@ const PUBLIC_WHERE = {
 
 @Injectable()
 export class ProductsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
+  ) {}
+
+  private readonly toResponse = (product: ProductRecord) =>
+    toProductResponse(product, (path) => this.storage.publicUrl(path));
+
+  private readonly toAdminResponse = (product: ProductRecord) =>
+    toAdminProductResponse(product, (path) => this.storage.publicUrl(path));
 
   findPublished(query: ProductQueryDto) {
     // AND keeps the category filter from replacing the public conditions
     const where = { AND: [PUBLIC_WHERE, buildWhere(query)] };
-    return this.findPage(where, query, toProductResponse);
+    return this.findPage(where, query, this.toResponse);
   }
 
   async findPublishedById(id: string) {
@@ -49,7 +59,7 @@ export class ProductsService {
     if (!product) {
       throw new NotFoundException('Product not found');
     }
-    return toProductResponse(product);
+    return this.toResponse(product);
   }
 
   findAll(query: AdminProductQueryDto) {
@@ -57,7 +67,7 @@ export class ProductsService {
       ...buildWhere(query),
       ...(query.status && { status: query.status }),
     };
-    return this.findPage(where, query, toAdminProductResponse);
+    return this.findPage(where, query, this.toAdminResponse);
   }
 
   private async findPage<T>(
@@ -92,7 +102,7 @@ export class ProductsService {
     if (!product) {
       throw new NotFoundException('Product not found');
     }
-    return toAdminProductResponse(product);
+    return this.toAdminResponse(product);
   }
 
   // The status is not accepted here: every product starts as DRAFT
@@ -103,7 +113,7 @@ export class ProductsService {
       data: dto,
       include: PRODUCT_INCLUDE,
     });
-    return toAdminProductResponse(product);
+    return this.toAdminResponse(product);
   }
 
   async update(id: string, dto: UpdateProductDto) {
@@ -118,7 +128,7 @@ export class ProductsService {
       data: dto,
       include: PRODUCT_INCLUDE,
     });
-    return toAdminProductResponse(product);
+    return this.toAdminResponse(product);
   }
 
   // A single nested write, so Prisma runs it as one transaction: either the
@@ -146,7 +156,7 @@ export class ProductsService {
       },
       include: PRODUCT_INCLUDE,
     });
-    return toAdminProductResponse(product);
+    return this.toAdminResponse(product);
   }
 
   async changeStatus(id: string, { status }: ChangeStatusDto) {
@@ -159,7 +169,7 @@ export class ProductsService {
       data: { status },
       include: PRODUCT_INCLUDE,
     });
-    return toAdminProductResponse(product);
+    return this.toAdminResponse(product);
   }
 
   async remove(id: string) {

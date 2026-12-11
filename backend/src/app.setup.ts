@@ -34,7 +34,7 @@ export function setupApp(app: INestApplication) {
       [
         'Prices are integers in cents: 2500000 = $ 25.000.',
         'Admin endpoints need the token of the administrator: use the Authorize button.',
-        'Product images are added in a later sprint.',
+        'Images: ask for an upload URL, PUT the file there, then register its path on the product.',
       ].join('\n\n'),
     )
     .setVersion('1')

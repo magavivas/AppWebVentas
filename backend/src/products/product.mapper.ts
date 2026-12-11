@@ -11,7 +11,10 @@ export type ProductRecord = Prisma.ProductGetPayload<{
 }>;
 
 // Shape described in docs/Data_Model.md, section 5
-export function toProductResponse(product: ProductRecord) {
+export function toProductResponse(
+  product: ProductRecord,
+  imageUrl: (path: string) => string,
+) {
   return {
     id: product.id,
     name: product.name,
@@ -20,8 +23,7 @@ export function toProductResponse(product: ProductRecord) {
     category: product.category,
     images: product.images.map((image) => ({
       id: image.id,
-      // Sprint 3 turns the storage path into a public URL
-      url: image.storagePath,
+      url: imageUrl(image.storagePath),
       altText: image.altText,
       position: image.position,
       isPrimary: image.isPrimary,
@@ -35,9 +37,12 @@ export function toProductResponse(product: ProductRecord) {
   };
 }
 
-export function toAdminProductResponse(product: ProductRecord) {
+export function toAdminProductResponse(
+  product: ProductRecord,
+  imageUrl: (path: string) => string,
+) {
   return {
-    ...toProductResponse(product),
+    ...toProductResponse(product, imageUrl),
     status: product.status,
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
