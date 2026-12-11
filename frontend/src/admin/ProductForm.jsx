@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "./api";
 import { readForm, toFormValues } from "./productRules";
-import { statusLabel } from "./productList";
+import ProductStatus from "./ProductStatus";
 import SizesField from "./SizesField";
 import useColors from "./useColors";
 
@@ -20,10 +20,12 @@ function ProductForm({ product, categories, justSaved = false }) {
   const [error, setError] = useState("");
   const [isSaved, setIsSaved] = useState(justSaved);
   const [isSaving, setIsSaving] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
 
   function change(changes) {
     setValues((current) => ({ ...current, ...changes }));
     setIsSaved(false);
+    setIsDirty(true);
   }
 
   const field = (name) => ({
@@ -56,6 +58,7 @@ function ProductForm({ product, categories, justSaved = false }) {
         return;
       }
       setIsSaved(true);
+      setIsDirty(false);
     } catch (failure) {
       setError(SAVE_ERRORS[failure.status] ?? failure.message);
     }
@@ -65,11 +68,18 @@ function ProductForm({ product, categories, justSaved = false }) {
   return (
     <>
       <h1>{product ? "Editar producto" : "Nuevo producto"}</h1>
-      <p>
-        {product
-          ? `Estado: ${statusLabel(product.status)}`
-          : "Se guarda como borrador: todavía no se ve en la tienda."}
-      </p>
+      {product ? (
+        <ProductStatus
+          productId={product.id}
+          initialStatus={product.status}
+          hasUnsavedChanges={isDirty}
+        />
+      ) : (
+        <p>
+          Se guarda como borrador: todavía no se ve en la tienda. Después de
+          guardarlo vas a poder publicarlo.
+        </p>
+      )}
 
       <form className="admin-form" onSubmit={handleSubmit} noValidate>
         <label className="field">
