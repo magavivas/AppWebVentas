@@ -1,7 +1,8 @@
 # Malva Store
 
 Clothing store website: product catalog, product detail, cart and orders via WhatsApp,
-plus an API to manage the catalog (in progress).
+plus an admin panel and an API to manage the catalog. The store does not read from
+the API yet.
 
 | Folder | Contents |
 |---|---|
@@ -20,12 +21,32 @@ cp .env.example .env
 npm run dev
 ```
 
-Other scripts: `npm run lint`, `npm run build`.
+Other scripts: `npm run lint`, `npm test`, `npm run build`.
+
+Fill in `frontend/.env` before using the admin panel. All of it is visible in the
+browser, so the Supabase **secret** key never goes here.
+
+| Variable | Value |
+|---|---|
+| `VITE_API_URL` | API address; its port is `PORT` in `backend/.env` (3000 by default) |
+| `VITE_SUPABASE_URL` | Supabase project URL |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 
 Deployment: the Vercel project's **Root Directory** must be `frontend`.
 
+### Admin panel
+
+At `/admin`, also linked from the footer. It needs the [API](backend/README.md)
+running and the administrator user. It manages products (data, sizes and stock,
+photos, publication), categories and the home banner.
+
+Its changes are saved in the database, but the store does not show them until it
+reads from the API.
+
 ### Structure (`frontend/src`)
 
+- `admin/`: admin panel, downloaded only when opened. Rules without screens
+  (`*Rules.js` and similar) have their tests next to them.
 - `data/products.js`: local product data (until the store reads from the API).
 - `services/catalog.js`: single access point to the catalog data.
 - `hooks/useCart.js`: cart state, persisted in `localStorage`. Shared by the
@@ -41,4 +62,5 @@ Deployment: the Vercel project's **Root Directory** must be `frontend`.
 - [Data model and API contract](docs/Data_Model.md)
 - [Sprint 2 plan](docs/Sprint_2_Plan.md)
 - [Sprint 3 plan](docs/Sprint_3_Plan.md)
+- [Sprint 4 plan](docs/Sprint_4_Plan.md)
 - [Full-stack plan](docs/Plan_Malva_Store_Full_Stack.md) and [sprints](docs/Sprints.md) (Spanish)

@@ -4,6 +4,8 @@ Goal: the owner manages the whole catalog and the home banner from the browser,
 without Swagger or code.
 Contract and rules: [Data_Model.md](Data_Model.md).
 
+Status: **completed**.
+
 **Out of scope:** the store reading from the API (Sprint 5), deployment
 (Sprint 6), password recovery inside the app, and orders or sales.
 
