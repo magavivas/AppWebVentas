@@ -1,6 +1,5 @@
 import { useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { TOP_BAR_TEXT } from "../../config/store";
 import useCatalog from "../../hooks/useCatalog";
 import { getStoreLinks } from "../../utils/storeLinks";
 import Icon from "../Icon/Icon";
@@ -35,17 +34,6 @@ function Navbar({ cartItemsCount = 0, onOpenMenu, onOpenCart }) {
 
   return (
     <>
-      <div className="top-bar">
-        {/* The text is repeated so the marquee never shows a gap. */}
-        <div className="top-bar__track">
-          {Array.from({ length: 8 }, (_, index) => (
-            <span key={index} aria-hidden={index > 0}>
-              {TOP_BAR_TEXT}
-            </span>
-          ))}
-        </div>
-      </div>
-
       <header className={className}>
         <div className="navbar__row">
           <div>

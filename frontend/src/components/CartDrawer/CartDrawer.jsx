@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { buildWhatsAppUrl, FREE_SHIPPING_FROM } from "../../config/store";
+import { buildWhatsAppUrl } from "../../config/store";
 import { formatPrice } from "../../utils/formatPrice";
 import { buildOrderMessage } from "../../utils/orderMessage";
 import CartItem from "../CartItem/CartItem";
@@ -90,7 +90,7 @@ function CartDrawer({
             </div>
             <div className="cart__line">
               <span>Envío</span>
-              <span>{cartTotal >= FREE_SHIPPING_FROM ? "Gratis" : "A coordinar"}</span>
+              <span>A coordinar</span>
             </div>
             <div className="cart__line cart__line--total">
               <span>Total</span>

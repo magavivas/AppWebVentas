@@ -12,8 +12,6 @@ export const EMAIL = "";
 export const INSTAGRAM = ""; // user name without "@"
 
 export const CITY = "Córdoba, Argentina";
-export const TOP_BAR_TEXT = "Envío gratis a partir de $100.000";
-export const FREE_SHIPPING_FROM = 100000;
 
 // Large picture at the top of the home page, edited from the admin panel. These
 // values are only shown if the API cannot be reached.
