@@ -29,8 +29,9 @@ Deployment: the Vercel project's **Root Directory** must be `frontend`.
 - `data/products.js`: local product data (until the store reads from the API).
 - `services/catalog.js`: single access point to the catalog data.
 - `hooks/useCart.js`: cart state, persisted in `localStorage`. Shared by the
-  navbar counter, product detail and cart page.
-- `config/store.js`: store settings, including the WhatsApp number.
+  navbar counter, product detail and cart panel (`CartDrawer`).
+- `config/store.js`: store settings, including the WhatsApp number
+  and the home page texts and pictures.
 - `ProductCatalog` renders the list; `ProductCard` renders one product.
 - `ProductDetail` combines `ProductGallery`, `SizeSelector` and `QuantitySelector`.
 
