@@ -1,0 +1,10 @@
+.catalog-gate {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 18px;
+  min-height: 40vh;
+  padding: 40px 20px;
+  color: var(--mute);
+  text-align: center;
+}

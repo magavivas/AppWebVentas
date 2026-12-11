@@ -47,8 +47,8 @@ reads from the API.
 
 - `admin/`: admin panel, downloaded only when opened. Rules without screens
   (`*Rules.js` and similar) have their tests next to them.
-- `data/products.js`: local product data (until the store reads from the API).
-- `services/catalog.js`: single access point to the catalog data.
+- `services/catalogApi.js`: reads the public API; `services/catalog.js` answers
+  questions about what was loaded.
 - `hooks/useCart.js`: cart state, persisted in `localStorage`. Shared by the
   navbar counter, product detail and cart panel (`CartDrawer`).
 - `config/store.js`: store settings, including the WhatsApp number

@@ -1,24 +1,22 @@
 import { useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import CatalogGate from "../../components/CatalogGate/CatalogGate";
 import Icon from "../../components/Icon/Icon";
 import ProductGallery from "../../components/ProductGallery/ProductGallery";
 import ProductRail from "../../components/ProductRail/ProductRail";
 import QuantitySelector from "../../components/QuantitySelector/QuantitySelector";
 import SizeSelector from "../../components/SizeSelector/SizeSelector";
 import { buildWhatsAppUrl } from "../../config/store";
-import {
-  getCategory,
-  getProductById,
-  getSimilarProducts,
-  isSoldOut,
-} from "../../services/catalog";
+import useCatalog from "../../hooks/useCatalog";
+import { isSoldOut } from "../../services/catalog";
 import { formatPrice } from "../../utils/formatPrice";
 import { categoryPath } from "../../utils/storeLinks";
 import SizeGuide from "./SizeGuide";
 import "./ProductDetail.css";
 
-function ProductDetail({ onAddToCart }) {
+function ProductPage({ onAddToCart }) {
   const { id } = useParams();
+  const { getProductById } = useCatalog();
   const product = getProductById(id);
 
   if (!product) {
@@ -44,6 +42,8 @@ function ProductDetail({ onAddToCart }) {
 }
 
 function ProductDetailContent({ product, onAddToCart }) {
+  const { getCategory, getSimilarProducts } = useCatalog();
+
   // A single size in stock comes already selected.
   const onlySize =
     product.variants.length === 1 && product.variants[0].stock > 0
@@ -88,7 +88,12 @@ function ProductDetailContent({ product, onAddToCart }) {
     <main className="product-detail">
       <p className="wrap breadcrumb product-detail__breadcrumb">
         <Link to="/">Inicio</Link> /{" "}
-        <Link to={categoryPath(category.slug)}>{category.name}</Link> / {product.name}
+        {category && (
+          <>
+            <Link to={categoryPath(category.slug)}>{category.name}</Link> /{" "}
+          </>
+        )}
+        {product.name}
       </p>
 
       <div className="wrap product-detail__main">
@@ -185,6 +190,14 @@ function ProductDetailContent({ product, onAddToCart }) {
         </button>
       </div>
     </main>
+  );
+}
+
+function ProductDetail({ onAddToCart }) {
+  return (
+    <CatalogGate>
+      <ProductPage onAddToCart={onAddToCart} />
+    </CatalogGate>
   );
 }
 

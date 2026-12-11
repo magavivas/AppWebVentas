@@ -1,11 +1,35 @@
 import { Link } from "react-router-dom";
+import CatalogGate from "../../components/CatalogGate/CatalogGate";
 import Categories from "../../components/Categories/Categories";
 import PhotoPlaceholder from "../../components/PhotoPlaceholder/PhotoPlaceholder";
 import ProductRail from "../../components/ProductRail/ProductRail";
 import { EDITORIAL, HOME_BANNER } from "../../config/store";
-import { getCategories, getNewProducts } from "../../services/catalog";
+import useCatalog from "../../hooks/useCatalog";
 import { bannerPath } from "../../utils/storeLinks";
 import "./Home.css";
+
+// What depends on the catalog; the rest of the page does not wait for it
+function HomeProducts() {
+  const { getCategories, getNewProducts } = useCatalog();
+  const newProducts = getNewProducts();
+  const categories = getCategories();
+
+  return (
+    <>
+      {newProducts.length > 0 && (
+        <>
+          <h2 className="section-title">Novedades</h2>
+          <ProductRail products={newProducts} label="Novedades" />
+          <div className="home__more">
+            <Link to="/novedades">Ver todas las novedades</Link>
+          </div>
+        </>
+      )}
+
+      {categories.length > 0 && <Categories categories={categories} />}
+    </>
+  );
+}
 
 function Home() {
   return (
@@ -21,13 +45,9 @@ function Home() {
         </div>
       </section>
 
-      <h2 className="section-title">Novedades</h2>
-      <ProductRail products={getNewProducts()} label="Novedades" />
-      <div className="home__more">
-        <Link to="/novedades">Ver todas las novedades</Link>
-      </div>
-
-      <Categories categories={getCategories()} />
+      <CatalogGate>
+        <HomeProducts />
+      </CatalogGate>
 
       <section className="editorial">
         <div className="editorial__photo">

@@ -7,13 +7,15 @@ import {
   STORE_NAME,
   WHATSAPP_PHONE,
 } from "../../config/store";
-import { getCategories } from "../../services/catalog";
+import useCatalog from "../../hooks/useCatalog";
 import { categoryPath } from "../../utils/storeLinks";
 import Icon from "../Icon/Icon";
 import Logo from "../Logo/Logo";
 import "./Footer.css";
 
 function Footer() {
+  const { getCategories } = useCatalog();
+
   return (
     <>
       <footer className="footer">

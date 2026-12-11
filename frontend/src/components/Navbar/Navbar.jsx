@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { HOME_BANNER, TOP_BAR_TEXT } from "../../config/store";
-import { getCategories } from "../../services/catalog";
+import useCatalog from "../../hooks/useCatalog";
 import { getStoreLinks } from "../../utils/storeLinks";
 import Icon from "../Icon/Icon";
 import Logo from "../Logo/Logo";
@@ -17,6 +17,7 @@ const isAtTop = () => window.scrollY < 10;
 
 function Navbar({ cartItemsCount = 0, onOpenMenu, onOpenCart }) {
   const { pathname, search } = useLocation();
+  const { getCategories } = useCatalog();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const atTop = useSyncExternalStore(subscribeToScroll, isAtTop);
 

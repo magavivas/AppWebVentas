@@ -1,16 +1,17 @@
 import { lazy, Suspense, useState } from "react";
 import { Navigate, Route, Routes, useSearchParams } from "react-router-dom";
+import CatalogProvider from "./components/CatalogProvider/CatalogProvider";
 import CartDrawer from "./components/CartDrawer/CartDrawer";
 import Footer from "./components/Footer/Footer";
 import Navbar from "./components/Navbar/Navbar";
 import ScrollToTop from "./components/ScrollToTop/ScrollToTop";
 import SidebarMenu from "./components/SidebarMenu/SidebarMenu";
 import useCart from "./hooks/useCart";
+import useCatalog from "./hooks/useCatalog";
 import Catalog from "./pages/Catalog/Catalog";
 import Help from "./pages/Help/Help";
 import Home from "./pages/Home/Home";
 import ProductDetail from "./pages/ProductDetail/ProductDetail";
-import { getCategories } from "./services/catalog";
 import { normalizeText } from "./utils/normalizeText";
 import { categoryPath } from "./utils/storeLinks";
 
@@ -33,6 +34,7 @@ function HomeRoute() {
 function Store() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const { getCategories } = useCatalog();
 
   const {
     cartItems,
@@ -109,7 +111,14 @@ function App() {
             </Suspense>
           }
         />
-        <Route path="*" element={<Store />} />
+        <Route
+          path="*"
+          element={
+            <CatalogProvider>
+              <Store />
+            </CatalogProvider>
+          }
+        />
       </Routes>
     </>
   );

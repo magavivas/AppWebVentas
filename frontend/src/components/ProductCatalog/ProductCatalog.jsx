@@ -63,7 +63,11 @@ function ProductCatalog({ products = [] }) {
         ))}
 
         {visibleProducts.length === 0 && (
-          <p className="catalog-grid__empty">No hay productos con ese filtro.</p>
+          <p className="catalog-grid__empty">
+            {products.length === 0
+              ? "Todavía no hay productos en esta sección."
+              : "No hay productos con ese filtro."}
+          </p>
         )}
       </div>
     </section>
