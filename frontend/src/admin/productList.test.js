@@ -18,11 +18,12 @@ describe("admin product list", () => {
   });
 
   it("lists the sizes", () => {
-    const summary = (...sizes) =>
-      sizesSummary({ variants: sizes.map((size) => ({ size })) });
+    const summary = (...variants) => sizesSummary({ variants });
 
     expect(summary()).toBe("Sin talles");
-    expect(summary("38")).toBe("Talles 38");
-    expect(summary("S", "M", "L")).toBe("Talles S, M, L");
+    expect(summary({ size: "38", stock: 3 })).toBe("Talles 38 (3)");
+    expect(
+      summary({ size: "S", stock: 1 }, { size: "M", stock: 0 }),
+    ).toBe("Talles S (1), M (sin stock)");
   });
 });

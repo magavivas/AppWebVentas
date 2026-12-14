@@ -27,5 +27,8 @@ export function primaryImage(product) {
 
 export function sizesSummary({ variants }) {
   if (variants.length === 0) return "Sin talles";
-  return `Talles ${variants.map((variant) => variant.size).join(", ")}`;
+  const sizes = variants.map(
+    ({ size, stock }) => `${size} (${stock === 0 ? "sin stock" : stock})`,
+  );
+  return `Talles ${sizes.join(", ")}`;
 }

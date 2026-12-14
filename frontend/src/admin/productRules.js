@@ -3,9 +3,21 @@
 export const QUICK_SIZES = ["36", "38", "40", "42", "44", "46"];
 
 const MAX_CENTS = 2_000_000_000;
-// The panel only lists the sizes. The API still keeps a quantity per size, and
-// every listed size is saved as available. A size that is gone is removed.
-export const AVAILABLE_STOCK = 1;
+// The largest quantity of a size that the API accepts
+const MAX_STOCK = 100_000;
+
+// Quantity of a size just selected. An imported product starts empty, so a
+// quantity nobody counted is never saved.
+export const defaultStock = (product) => (product?.import ? "" : "1");
+
+// Whole units, 0 or more. null when it is not a quantity: empty is not 0.
+export function parseStock(text) {
+  const clean = text.trim();
+  if (!/^\d+$/.test(clean)) return null;
+
+  const units = Number(clean);
+  return units <= MAX_STOCK ? units : null;
+}
 
 // "25000", "25.000" or "1.250,50" into cents. null when it is not a price.
 export function parsePrice(text) {
@@ -32,7 +44,11 @@ export function toFormValues(product) {
     price: product ? formatPriceInput(product.price) : "",
     categoryId: product?.category.id ?? "",
     color: product?.color ?? "",
-    sizes: product?.variants.map(({ size }) => ({ size })) ?? [],
+    sizes:
+      product?.variants.map(({ size, stock }) => ({
+        size,
+        stock: String(stock),
+      })) ?? [],
   };
 }
 
@@ -59,7 +75,19 @@ export function readForm(values) {
       return { error: `El talle ${size} está repetido.` };
     }
     seen.add(size.toLowerCase());
-    variants.push({ size, stock: AVAILABLE_STOCK });
+
+    if (!row.stock.trim()) {
+      return {
+        error: `Escribí la cantidad del talle ${size}. Si no quedan, poné 0.`,
+      };
+    }
+    const stock = parseStock(row.stock);
+    if (stock === null) {
+      return {
+        error: `La cantidad del talle ${size} tiene que ser un número entero.`,
+      };
+    }
+    variants.push({ size, stock });
   }
 
   return {

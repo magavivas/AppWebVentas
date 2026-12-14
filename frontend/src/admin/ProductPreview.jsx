@@ -1,5 +1,5 @@
 import { formatPrice } from "../utils/formatPrice";
-import { parsePrice } from "./productRules";
+import { parsePrice, parseStock } from "./productRules";
 
 // The same order as the store: the main photo first
 function firstPhoto(images) {
@@ -21,7 +21,7 @@ function ProductPreview({ values, images }) {
   const price = formatPrice((cents ?? 0) / 100);
   const color = values.color.trim();
   const description = values.description.trim();
-  const sizes = values.sizes.map((row) => row.size.trim()).filter(Boolean);
+  const sizes = values.sizes.filter((row) => row.size.trim());
 
   return (
     <section className="admin-preview" aria-label="Vista previa">
@@ -48,8 +48,13 @@ function ProductPreview({ values, images }) {
           {color && <small>Color: {color}</small>}
           {sizes.length > 0 && (
             <div className="admin-preview__sizes">
-              {sizes.map((size, index) => (
-                <i key={index}>{size}</i>
+              {sizes.map(({ size, stock }, index) => (
+                <i
+                  key={index}
+                  className={parseStock(stock) === 0 ? "is-soldout" : ""}
+                >
+                  {size.trim()}
+                </i>
               ))}
             </div>
           )}

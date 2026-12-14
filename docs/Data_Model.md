@@ -90,9 +90,10 @@ The large picture at the top of the home page. Added in Sprint 3.
 - The first image uploaded becomes the primary one. Deleting the primary image
   promotes the next one.
 - **Stock** is informative: the cart neither reserves nor decreases it. A size
-  with stock `0` is shown as sold out. The admin panel no longer edits
-  quantities: it only lists the sizes, and every listed size is saved with
-  stock `1` (available). To mark a size as unavailable, remove it.
+  with stock `0` is shown as sold out. The admin panel edits the quantity of
+  each size. A size selected on a manual product starts at `1`; on an imported
+  product it starts empty. An empty quantity cannot be saved and is never turned
+  into `0`: `0` is typed to say that there are no units.
 - **Color:** one per product, optional to publish. The same garment in two colors
   is two products. The admin panel suggests the colors already in use, so the
   store filter does not show near duplicates.

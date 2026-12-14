@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "./api";
-import { parsePrice, readForm, toFormValues } from "./productRules";
+import {
+  defaultStock,
+  parsePrice,
+  readForm,
+  toFormValues,
+} from "./productRules";
 import { missingFromForm } from "./statusRules";
 import { statusLabel } from "./productList";
 import { saveProduct } from "./saveProduct";
@@ -176,6 +181,7 @@ function ProductForm({ product, categories, justSaved = false }) {
 
         <SizesField
           sizes={values.sizes}
+          defaultStock={defaultStock(product)}
           onChange={(sizes) => change({ sizes })}
         />
 

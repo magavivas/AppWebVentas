@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { QUICK_SIZES } from "./productRules";
+import { parseStock, QUICK_SIZES } from "./productRules";
 
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
-// Only the sizes: a size that is selected is available in the store.
-function SizesField({ sizes, onChange }) {
+// The sizes of the product and how many units there are of each. A size with 0
+// units is shown as sold out in the store.
+function SizesField({ sizes, defaultStock, onChange }) {
   const [adding, setAdding] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -19,19 +20,26 @@ function SizesField({ sizes, onChange }) {
     onChange(
       has(size)
         ? sizes.filter((row) => !same(row.size, size))
-        : [...sizes, { size }],
+        : [...sizes, { size, stock: defaultStock }],
+    );
+
+  const setStock = (size, stock) =>
+    onChange(
+      sizes.map((row) => (same(row.size, size) ? { ...row, stock } : row)),
     );
 
   const addDraft = () => {
     const size = draft.trim();
-    if (size && !has(size)) onChange([...sizes, { size }]);
+    if (size && !has(size)) {
+      onChange([...sizes, { size, stock: defaultStock }]);
+    }
     setDraft("");
     setAdding(false);
   };
 
   return (
     <fieldset className="admin-sizes">
-      <legend>Talles disponibles</legend>
+      <legend>Talles y stock</legend>
 
       <div className="admin-filters">
         {[...QUICK_SIZES, ...custom].map((size) => (
@@ -76,6 +84,30 @@ function SizesField({ sizes, onChange }) {
             Agregar
           </button>
         </div>
+      )}
+
+      {sizes.length > 0 && (
+        <>
+          <p className="admin-stock__hint">
+            Cantidad de cada talle. Si no quedan, poné 0.
+          </p>
+          <ul className="admin-stock">
+            {sizes.map(({ size, stock }) => (
+              <li key={size}>
+                <label>
+                  Talle {size}
+                  <input
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={stock}
+                    onChange={(event) => setStock(size, event.target.value)}
+                  />
+                </label>
+                {parseStock(stock) === 0 && <span>Sin stock</span>}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </fieldset>
   );
