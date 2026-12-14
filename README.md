@@ -17,13 +17,14 @@ Each app has its own `package.json`: run `npm` commands inside its folder.
 ```
 cd frontend
 npm install
-cp .env.example .env
+cp .env.example .env.development.local
 npm run dev
 ```
 
 Other scripts: `npm run lint`, `npm test`, `npm run build`.
 
-Fill in `frontend/.env`: the store needs the [API](backend/README.md) running to
+Fill in `frontend/.env.development.local` with the values of the development
+[environment](docs/Environments.md): the store needs the [API](backend/README.md) running to
 show products, and the admin panel also needs the Supabase values. All of it is visible in the
 browser, so the Supabase **secret** key never goes here.
 
@@ -33,7 +34,7 @@ browser, so the Supabase **secret** key never goes here.
 | `VITE_SUPABASE_URL` | Supabase project URL |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 
-Deployment: the Vercel project's **Root Directory** must be `frontend`.
+Deployment: see [Publishing the store](docs/Deployment.md).
 
 ### Admin panel
 
@@ -68,6 +69,7 @@ The store shows its changes the next time it is loaded.
 ## Documentation
 
 - [Conventions](docs/Conventions.md): language, commits and branches.
+- [Environments](docs/Environments.md): development and production, and their variables.
 - [Publishing the store](docs/Deployment.md): migrations, API and site, step by step.
 - [Data model and API contract](docs/Data_Model.md)
 - [Sprint 2 plan](docs/Sprint_2_Plan.md)

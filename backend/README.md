@@ -4,7 +4,8 @@ NestJS + Prisma + PostgreSQL (Supabase). See `../docs/Data_Model.md`.
 
 ## Setup
 
-In the Supabase project, once:
+Use a development Supabase project, never the production one: see
+[Environments](../docs/Environments.md). In that project, once:
 
 1. Use asymmetric JWT signing keys.
 2. Turn off public sign-ups.
@@ -12,19 +13,20 @@ In the Supabase project, once:
 4. Create the `product-images` storage bucket: public read, 5 MB limit, only
    `image/jpeg`, `image/png` and `image/webp`.
 
-Then:
+If there is no `.env` yet, copy `.env.example` to `.env`, and fill in the values of
+the development project. Check which project it points to
+([step 4](../docs/Environments.md#4-check-which-project-each-file-uses)), then:
 
 ```
 npm install
-cp .env.example .env     # then fill in the values
 npm run db:deploy        # apply migrations
 npm run start:dev
 ```
 
-The port is 3000 unless `PORT` in `.env` says otherwise.
+`.env.example` sets port 3001. Without `PORT`, the API uses 3000.
 
-- Health: http://localhost:3000/api/v1/health
-- API docs (Swagger): http://localhost:3000/api/docs (not published in production)
+- Health: http://localhost:3001/api/v1/health
+- API docs (Swagger): http://localhost:3001/api/docs (not published in production)
 
 ## Admin routes
 
@@ -38,7 +40,7 @@ To use them from Swagger:
 
 1. Run `npm run login` and type the administrator email and password.
 2. Copy the token it prints.
-3. In http://localhost:3000/api/docs, press **Authorize** and paste it.
+3. In http://localhost:3001/api/docs, press **Authorize** and paste it.
 
 The token expires after about an hour. Do not share it.
 
@@ -60,7 +62,8 @@ photos.
 ## Check the full flow
 
 With the API running, `npm run walkthrough` asks for the administrator login and
-a photo, publishes a test product and removes it afterwards.
+a photo, publishes a test product and removes it afterwards. It writes to the
+project of `.env`: run it in development only.
 
 ## Scripts
 
@@ -87,5 +90,7 @@ a photo, publishes a test product and removes it afterwards.
 Variables: those of `.env.example` except `PORT`, which the host sets, and
 `DIRECT_URL`, only used by migrations; plus `NODE_ENV=production`, which hides
 the API docs. With it, `npm ci` skips the build tools unless `--include=dev` is
-given. Migrations are applied from a computer with `npm run db:deploy`. The full
-sequence is in [Publishing the store](../docs/Deployment.md).
+given. Migrations are applied from a computer, as in
+[Migrations](../docs/Environments.md#migrations): a plain `npm run db:deploy` goes
+to the development project. The full sequence is in
+[Publishing the store](../docs/Deployment.md).
