@@ -1,6 +1,6 @@
 # Sprint 7 plan: import products from Instagram
 
-Status: **approved plan**. Only block 1 is implemented, and it is waiting for review.
+Status: **approved plan**. Block 1 is done and block 2 is waiting for review.
 Last update: 2026-12-14.
 
 Goal: n8n imports Instagram posts as incomplete drafts, and the owner completes
@@ -20,11 +20,11 @@ that was deleted.
 | Block | Content | State |
 |---|---|---|
 | 0 | Development Supabase project and documentation | Not started |
-| 1 | Real stock per size | Waiting for review |
-| 2 | Panel tolerates missing name, price and category | Not started |
+| 1 | Real stock per size | Done |
+| 2 | Panel works with incomplete drafts, including partial saving | Waiting for review |
 | 3 | Data model and business rules | Not started |
 | 4 | Import API and authentication | Not started |
-| 5 | Pending imports in the panel and partial saving | Not started |
+| 5 | Pending imports in the panel | Not started |
 | 6 | n8n workflow and publication | Not started |
 
 ## 1. Decisions
@@ -492,14 +492,17 @@ saved every size with stock `1`. No migration or API change was needed.
 
 ## 7. Admin panel
 
-### Tolerate missing data (block 2, before any import exists)
+### Incomplete drafts (block 2, implemented before any import exists)
 
-- `Products.jsx` reads `product.category.name` and `productRules.js` reads
-  `product.category.id`: both fail without a category.
-- A null price would show as `0` in the list, the form and the preview.
-- Show "Sin nombre", "Precio pendiente" and "Sin categoría" instead.
+- A product without name or category no longer breaks the list or the editor.
+- A missing price is never shown as `0`.
+- The list shows "Sin nombre", "Precio pendiente" and "Sin categoría"; the editor
+  marks each missing field as "Pendiente".
 
-### Partial saving (block 5)
+### Partial saving (block 2)
+
+The panel treats a `null` name, price or category as pending. It does not need to
+know the origin of the product.
 
 The API already accepts partial edits; the form is what asks for everything.
 
@@ -513,7 +516,12 @@ So she can save the name, later the price, and later the category and sizes. The
 price, if typed, must be valid. "Falta para publicar" lists the name, price,
 category and sizes still missing.
 
-### Pending imports
+### Pending imports (block 5)
+
+Needs the `import` field in admin responses (section 3.6, block 3). Until then the
+panel cannot mark a product as imported. A consequence for stock: an imported
+draft whose name, price and category are already saved, but has no sizes yet,
+would start a new size at `1`. Block 3 closes this.
 
 - List: "Instagram" mark and a filter "Importados pendientes" (drafts from
   Instagram).
@@ -646,10 +654,10 @@ development project.
 |---|---|---|
 | 0 | The development project works with the current app; `Data_Model.md` and `Sprints.md` include the approved changes | `docs(docs): add instagram import to the data model` |
 | 1 | Quantities are saved and kept, and `0` shows as sold out | `feat(front): edit stock per size` |
-| 2 | A product without name, price or category does not break the panel | `fix(front): support incomplete products in the admin panel` |
+| 2 | A product without name, price or category can be completed step by step | `feat(front): complete incomplete drafts in steps` |
 | 3 | Migration applied in development; publishing rules tested | `feat(db): add product imports` and `feat(back): allow incomplete drafts` |
 | 4 | The four endpoints pass their tests and appear in Swagger with response schemas | `feat(back): add instagram import endpoints` |
-| 5 | The owner completes an imported draft step by step and publishes it | `feat(front): manage pending imports` |
+| 5 | The owner finds pending imports and sees where they come from | `feat(front): manage pending imports` |
 | 6 | One real post imported in production, then the full workflow | `docs(docs): document the instagram import` |
 
 Block 1 does not depend on the rest and can be published on its own.
@@ -660,3 +668,4 @@ Block 1 does not depend on the rest and can be published on its own.
 |---|---|
 | 2026-12-14 | First version: audit results and the approved decisions, with picture records, stock per size, partial saving and key rotation |
 | 2026-12-14 | Decisions A to E approved and Instagram access confirmed. Block 1 implemented, waiting for review |
+| 2026-12-14 | Block 1 closed. Block 2 implemented with partial saving (moved from block 5), waiting for review |
