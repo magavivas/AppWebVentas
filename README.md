@@ -1,18 +1,79 @@
 # Malva Store
 
-Clothing store website: product catalog, product detail, cart and orders via WhatsApp,
-plus an admin panel to manage the catalog without code. The store and the panel
-use the same API.
+**Online clothing store with an admin panel, built full stack.** Customers browse the catalog, pick size and
+quantity, and send their order over WhatsApp. The store owner manages products, stock, photos and the home banner
+from an admin panel, without touching code.
+
+🌐 **Live store:** [malva-store.malvastore.workers.dev](https://malva-store.malvastore.workers.dev)
+
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=white)
+![NestJS](https://img.shields.io/badge/NestJS-12-E0234E?logo=nestjs&logoColor=white)
+![Prisma](https://img.shields.io/badge/Prisma-ORM-2D3748?logo=prisma&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL%20%C2%B7%20Auth%20%C2%B7%20Storage-3ECF8E?logo=supabase&logoColor=white)
+![Vitest](https://img.shields.io/badge/Tests-Vitest-6E9F18?logo=vitest&logoColor=white)
+
+![Home](docs/screenshots/inicio.png)
+
+## Screenshots
+
+| Catalog | Product detail |
+|---|---|
+| ![Catalog](docs/screenshots/catalogo.png) | ![Product detail](docs/screenshots/producto.png) |
+
+| Cart and WhatsApp order | Mobile |
+|---|---|
+| ![Cart](docs/screenshots/carrito.png) | <img src="docs/screenshots/celular.png" width="260" alt="Mobile home"> |
+
+## Features
+
+**Store**
+- Catalog by category, with size and color filters and search.
+- Product detail with photo gallery, size and quantity selection, and stock per size.
+- Cart saved in the browser. When the catalog reloads, unavailable items are removed and prices are updated.
+- Order sent over WhatsApp with an itemized summary.
+- Responsive design for desktop and mobile.
+
+**Admin panel** (`/admin`)
+- Sign in with Supabase Auth; only the administrator user has access.
+- Create, edit and publish products (draft or published), with sizes, stock and photos.
+- Manage categories and the home banner, with separate desktop and mobile images.
+
+## Tech stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | React 19, Vite, React Router |
+| Backend | NestJS, TypeScript, Prisma ORM, REST API documented with Swagger |
+| Data | PostgreSQL on Supabase; Supabase Storage for product photos |
+| Auth | Supabase Auth (JWT verified by the API on admin routes) |
+| Testing | Vitest (unit and end-to-end tests on the API) |
+| Hosting | Cloudflare Workers (store and panel), Render (API) |
+
+## Architecture
+
+```text
+Browser (React store + admin panel)  ──>  Cloudflare Workers (static files)
+        │
+        └── REST /api/v1  ──>  NestJS API (Render)
+                                  ├── Prisma  ──>  PostgreSQL (Supabase)
+                                  ├── Supabase Storage (product photos)
+                                  └── Supabase Auth (admin token check)
+```
+
+**Data model:** `Category` 1─N `Product` 1─N `ProductImage` and `ProductVariant` (size + stock), plus `HomeBanner`.
+Details in [Data model and API contract](docs/Data_Model.md).
+
+## Getting started
 
 | Folder | Contents |
 |---|---|
-| [`frontend/`](frontend/) | React + Vite store, published on Cloudflare |
+| [`frontend/`](frontend/) | React + Vite store and admin panel |
 | [`backend/`](backend/) | NestJS + Prisma API, see its [README](backend/README.md) |
-| [`docs/`](docs/) | Conventions, data model and plans |
+| [`docs/`](docs/) | Conventions, data model, environments, deployment and sprint plans |
 
 Each app has its own `package.json`: run `npm` commands inside its folder.
 
-## Frontend
+### Frontend
 
 ```
 cd frontend
@@ -36,14 +97,14 @@ browser, so the Supabase **secret** key never goes here.
 
 Deployment: see [Publishing the store](docs/Deployment.md).
 
-### Admin panel
+#### Admin panel
 
 At `/admin`, also linked from the footer. It needs the administrator user. It manages products (data, sizes and stock,
 photos, publication), categories and the home banner.
 
 The store shows its changes the next time it is loaded.
 
-### Where the store data comes from
+#### Where the store data comes from
 
 1. `components/CatalogProvider` loads the categories, every published product and
    the home banner once per visit. Pages read them with `hooks/useCatalog`.
@@ -52,7 +113,7 @@ The store shows its changes the next time it is loaded.
    longer available are removed, names and prices are updated, and the customer
    is told.
 
-### Structure (`frontend/src`)
+#### Structure (`frontend/src`)
 
 - `admin/`: admin panel, downloaded only when opened. Rules without screens
   (`*Rules.js` and similar) have their tests next to them.
@@ -77,3 +138,10 @@ The store shows its changes the next time it is loaded.
 - [Sprint 4 plan](docs/Sprint_4_Plan.md)
 - [Sprint 5 plan](docs/Sprint_5_Plan.md)
 - [Full-stack plan](docs/Plan_Malva_Store_Full_Stack.md) and [sprints](docs/Sprints.md) (Spanish)
+
+## Author
+
+**Magali Vivas Garay**, Systems Analyst (UTN FRC). I designed and built the whole project: frontend, backend, data model
+and deployment.
+
+[LinkedIn](https://www.linkedin.com/in/magali-vivas-garay-923495427) · [GitHub](https://github.com/magavivas)
