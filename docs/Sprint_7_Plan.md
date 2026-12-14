@@ -1,6 +1,6 @@
 # Sprint 7 plan: import products from Instagram
 
-Status: **approved plan**. Block 1 is done and block 2 is waiting for review.
+Status: **approved plan**. Blocks 1 and 2 are done; block 0 is in progress.
 Last update: 2026-12-14.
 
 Goal: n8n imports Instagram posts as incomplete drafts, and the owner completes
@@ -19,9 +19,9 @@ that was deleted.
 
 | Block | Content | State |
 |---|---|---|
-| 0 | Development Supabase project and documentation | Not started |
+| 0 | Development Supabase project and documentation | Documented; the owner has to create the project |
 | 1 | Real stock per size | Done |
-| 2 | Panel works with incomplete drafts, including partial saving | Waiting for review |
+| 2 | Panel works with incomplete drafts, including partial saving | Done |
 | 3 | Data model and business rules | Not started |
 | 4 | Import API and authentication | Not started |
 | 5 | Pending imports in the panel | Not started |
@@ -594,21 +594,22 @@ review the drafts created recently.
 ## 9. Migration plan
 
 **Condition:** no migration or database command runs until the development
-Supabase project exists and the local `.env` points to it. Today the local `.env`
-and the published API share one project.
+Supabase project exists and the local files point to it. Today they point to
+production.
 
 ### Development project (owner)
 
-- [ ] Create the Supabase project.
-- [ ] Use asymmetric JWT keys, turn off public sign-ups and create the
-      administrator.
-- [ ] Create the `product-images` bucket (public read, 5 MB, JPEG, PNG, WebP).
-- [ ] Point `backend/.env` and `frontend/.env` to it.
+Follow [Environments](Environments.md).
+
+- [ ] Move the frontend production values to `.env.production.local`.
+- [ ] Create the Supabase project, its administrator and the `product-images`
+      bucket.
+- [ ] Point `backend/.env` and `frontend/.env.development.local` to it.
 
 ### In development
 
-1. `npx prisma migrate status` and check that the host shown is the development
-   one.
+1. Check the project id in `DIRECT_URL` (step 4 of Environments). The database
+   host is the same for both projects.
 2. `npm run db:deploy` to apply the existing migrations.
 3. `npx prisma migrate dev --create-only`, add the hand-written SQL, review it.
 4. Apply it and run the tests of section 10.
@@ -623,8 +624,8 @@ and the published API share one project.
    WHERE status = 'PUBLISHED' AND price <= 0;
    ```
 
-3. Apply with `db:deploy`, setting `DIRECT_URL` to production only in that
-   terminal. `.env` keeps pointing to development.
+3. Apply with `db:deploy` as in [Migrations](Environments.md#migrations). `.env`
+   keeps pointing to development.
 4. Deploy the API, then the panel, and only then turn on n8n.
 
 **Going back:** the migration only relaxes columns and adds tables, so the old API
@@ -669,3 +670,4 @@ Block 1 does not depend on the rest and can be published on its own.
 | 2026-12-14 | First version: audit results and the approved decisions, with picture records, stock per size, partial saving and key rotation |
 | 2026-12-14 | Decisions A to E approved and Instagram access confirmed. Block 1 implemented, waiting for review |
 | 2026-12-14 | Block 1 closed. Block 2 implemented with partial saving (moved from block 5), waiting for review |
+| 2026-12-14 | Block 2 closed. Block 0: environments documented |
