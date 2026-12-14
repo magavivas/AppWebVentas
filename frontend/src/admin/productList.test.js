@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { primaryImage, productsQuery, sizesSummary } from "./productList";
+import { formatPrice } from "../utils/formatPrice";
+import {
+  primaryImage,
+  productSummary,
+  productsQuery,
+  sizesSummary,
+} from "./productList";
 
 describe("admin product list", () => {
   it("leaves empty filters out of the query", () => {
@@ -15,6 +21,19 @@ describe("admin product list", () => {
     const images = [{ id: 1 }, { id: 2, isPrimary: true }];
     expect(primaryImage({ images }).id).toBe(2);
     expect(primaryImage({ images: [] })).toBeNull();
+  });
+
+  it("says what a draft still lacks, and shows a price of 0 as a price", () => {
+    expect(
+      productSummary({ name: null, price: null, category: null }),
+    ).toEqual({
+      name: "Sin nombre",
+      price: "Precio pendiente",
+      category: "Sin categoría",
+    });
+    expect(
+      productSummary({ name: "Jean", price: 0, category: { name: "Jeans" } }),
+    ).toEqual({ name: "Jean", price: formatPrice(0), category: "Jeans" });
   });
 
   it("lists the sizes", () => {

@@ -1,3 +1,5 @@
+import { formatPrice } from "../utils/formatPrice";
+
 export const PAGE_SIZE = 20;
 
 export const STATUSES = [
@@ -23,6 +25,16 @@ export function primaryImage(product) {
   return (
     product.images.find((image) => image.isPrimary) ?? product.images[0] ?? null
   );
+}
+
+// What a row of the list says, also for a draft that still lacks data. The API
+// works in cents.
+export function productSummary({ name, price, category }) {
+  return {
+    name: name ?? "Sin nombre",
+    price: price === null ? "Precio pendiente" : formatPrice(price / 100),
+    category: category?.name ?? "Sin categoría",
+  };
 }
 
 export function sizesSummary({ variants }) {

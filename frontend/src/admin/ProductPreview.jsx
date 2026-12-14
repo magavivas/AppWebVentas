@@ -18,7 +18,8 @@ function ProductPreview({ values, images }) {
   const url = firstPhoto(images);
   const name = values.name.trim() || "Nombre del producto";
   const cents = parsePrice(values.price);
-  const price = formatPrice((cents ?? 0) / 100);
+  const price =
+    cents === null ? "Precio pendiente" : formatPrice(cents / 100);
   const color = values.color.trim();
   const description = values.description.trim();
   const sizes = values.sizes.filter((row) => row.size.trim());

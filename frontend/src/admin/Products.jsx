@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import Icon from "../components/Icon/Icon";
-import { formatPrice } from "../utils/formatPrice";
 import LoadError from "./LoadError";
 import {
   PAGE_SIZE,
   primaryImage,
+  productSummary,
   productsQuery,
   statusLabel,
   STATUSES,
@@ -15,6 +15,7 @@ import useResource from "./useResource";
 
 function ProductRow({ product }) {
   const image = primaryImage(product);
+  const summary = productSummary(product);
 
   return (
     <li className="admin-item admin-product">
@@ -25,13 +26,12 @@ function ProductRow({ product }) {
           <span className="admin-product__nophoto">Sin foto</span>
         )}
         <div>
-          <strong>{product.name}</strong>
+          <strong>{summary.name}</strong>
           <span>
-            {/* The API works in cents */}
-            {formatPrice(product.price / 100)} · {sizesSummary(product)}
+            {summary.price} · {sizesSummary(product)}
           </span>
           <span>
-            {product.category.name}
+            {summary.category}
             {product.color && ` · ${product.color}`}
           </span>
           <span className={`admin-status admin-status--${product.status}`}>

@@ -42,6 +42,16 @@ describe("saveProduct", () => {
     expect(calls).toEqual(["PATCH /products/p1"]);
   });
 
+  it("says the data is saved even if the sizes fail", async () => {
+    const { api } = fakeApi("PATCH /products/p1/variants");
+    const onDataSaved = vi.fn();
+
+    await expect(
+      saveProduct(api, "p1", form(sizes), undefined, undefined, onDataSaved),
+    ).rejects.toThrow();
+    expect(onDataSaved).toHaveBeenCalled();
+  });
+
   it("saves nothing else when removing every size is refused", async () => {
     const { calls, api } = fakeApi("PATCH /products/p1/variants");
 

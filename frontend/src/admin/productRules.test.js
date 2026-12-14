@@ -4,6 +4,7 @@ import {
   formatPriceInput,
   parsePrice,
   parseStock,
+  pendingFields,
   readForm,
   toFormValues,
   uniqueColors,
@@ -137,6 +138,66 @@ describe("product form", () => {
     ["dos", null],
   ])("reads the quantity %j", (text, units) => {
     expect(parseStock(text)).toBe(units);
+  });
+
+  describe("incomplete draft", () => {
+    const draft = {
+      name: null,
+      description: "",
+      price: null,
+      color: "",
+      category: null,
+      variants: [],
+    };
+    const all = ["name", "price", "categoryId"];
+
+    it("is told apart from a product with explicit values", () => {
+      expect(pendingFields(draft)).toEqual(all);
+      expect(pendingFields({ name: "Jean", price: 0, category: {} })).toEqual(
+        [],
+      );
+      expect(pendingFields(undefined)).toEqual([]);
+      expect(defaultStock(draft)).toBe("");
+    });
+
+    it("fills the form with empty fields, never with 0", () => {
+      expect(toFormValues(draft)).toMatchObject({
+        name: "",
+        price: "",
+        categoryId: "",
+      });
+      expect(toFormValues({ ...draft, price: 0 }).price).toBe("0");
+    });
+
+    it("saves only what has been completed", () => {
+      const empty = toFormValues(draft);
+
+      expect(readForm(empty, all).product).toEqual({
+        description: "",
+        color: "",
+      });
+      expect(readForm({ ...empty, name: "Jean" }, all).product).toEqual({
+        name: "Jean",
+        description: "",
+        color: "",
+      });
+      expect(readForm({ ...empty, price: "0" }, all).product.price).toBe(0);
+    });
+
+    it.each([
+      [{ price: "mucho" }, "precio"],
+      [{ sizes: [{ size: "38", stock: "" }] }, "Escribí la cantidad"],
+    ])("still rejects %j", (change, word) => {
+      const form = { ...toFormValues(draft), ...change };
+      expect(readForm(form, all).error).toContain(word);
+    });
+
+    it("does not let a completed field be emptied", () => {
+      const empty = toFormValues(draft);
+      expect(readForm(empty, ["price", "categoryId"]).error).toContain(
+        "nombre",
+      );
+    });
   });
 
   it("lists each color once", () => {

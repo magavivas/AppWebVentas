@@ -61,7 +61,7 @@ function ProductStatus({
 
   return (
     <div className="admin-publish">
-      {status === "PUBLISHED" || status === "ARCHIVED" || lacking.length === 0 ? (
+      {status === "PUBLISHED" || lacking.length === 0 ? (
         <div
           className={`admin-note ${status === "DRAFT" ? "admin-note--ok" : ""}`}
         >
@@ -91,7 +91,10 @@ function ProductStatus({
             key={action.status}
             className={index === 0 ? "admin-btn admin-btn--primary" : "admin-btn admin-btn--secondary"}
             type="button"
-            disabled={isDisabled}
+            disabled={
+              isDisabled ||
+              (action.status === "PUBLISHED" && lacking.length > 0)
+            }
             onClick={() => changeTo(action.status)}
           >
             <Icon name={ACTION_ICONS[action.status]} />

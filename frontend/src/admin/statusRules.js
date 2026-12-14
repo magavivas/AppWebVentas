@@ -34,8 +34,9 @@ export function missingToPublish(error) {
 }
 
 // What a product still lacks to be published, from what the form shows
-export function missingFromForm({ priceInCents, category, sizes }) {
+export function missingFromForm({ name, priceInCents, category, sizes }) {
   const missing = [];
+  if (!name.trim()) missing.push("Un nombre.");
   if (!(priceInCents > 0)) missing.push(PROBLEMS["The price must be greater than 0"]);
   if (!category?.active) missing.push(PROBLEMS["The category must be active"]);
   if (sizes.filter((row) => row.size.trim()).length === 0) {

@@ -1,13 +1,15 @@
 // The data and the sizes of a product are saved with two requests. The one the
 // API can refuse goes first, so a refused edit does not save half of it.
-// `onCreated` is called as soon as a new product has an id, and `onProgress`
-// receives how much is done, from 0 to 1.
+// `onCreated` is called as soon as a new product has an id, `onProgress`
+// receives how much is done, from 0 to 1, and `onDataSaved` is called once the
+// changes of an existing product are saved, even if the sizes fail afterwards.
 export async function saveProduct(
   api,
   productId,
   { product, variants },
   onCreated,
   onProgress = () => {},
+  onDataSaved = () => {},
 ) {
   let id = productId;
   const saveSizes = async () => {
@@ -25,6 +27,7 @@ export async function saveProduct(
 
   if (id) {
     await api.patch(`/products/${id}`, product);
+    onDataSaved();
   } else {
     id = (await api.post("/products", product)).id;
     onCreated(id);

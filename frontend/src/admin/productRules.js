@@ -6,9 +6,23 @@ const MAX_CENTS = 2_000_000_000;
 // The largest quantity of a size that the API accepts
 const MAX_STOCK = 100_000;
 
-// Quantity of a size just selected. An imported product starts empty, so a
-// quantity nobody counted is never saved.
-export const defaultStock = (product) => (product?.import ? "" : "1");
+// Data a draft may still lack, named as in the requests: what the API answers as
+// null. A price of 0 is a value. A manual product lacks none of them.
+export function pendingFields(product) {
+  if (!product) return [];
+  return [
+    ["name", product.name],
+    ["price", product.price],
+    ["categoryId", product.category],
+  ]
+    .filter(([, value]) => value === null)
+    .map(([field]) => field);
+}
+
+// Quantity of a size just selected. An imported or incomplete product starts
+// empty, so a quantity nobody counted is never saved.
+export const defaultStock = (product) =>
+  product?.import || pendingFields(product).length > 0 ? "" : "1";
 
 // Whole units, 0 or more. null when it is not a quantity: empty is not 0.
 export function parseStock(text) {
@@ -41,8 +55,9 @@ export function toFormValues(product) {
   return {
     name: product?.name ?? "",
     description: product?.description ?? "",
-    price: product ? formatPriceInput(product.price) : "",
-    categoryId: product?.category.id ?? "",
+    // Empty, not 0, when there is no price yet
+    price: product?.price == null ? "" : formatPriceInput(product.price),
+    categoryId: product?.category?.id ?? "",
     color: product?.color ?? "",
     sizes:
       product?.variants.map(({ size, stock }) => ({
@@ -52,17 +67,24 @@ export function toFormValues(product) {
   };
 }
 
-// Returns { error } with a message for the owner, or { product, variants }
-export function readForm(values) {
+// Returns { error } with a message for the owner, or { product, variants }.
+// A `pending` field may stay empty, and then it is left out of `product`.
+export function readForm(values, pending = []) {
+  const canSkip = (field, text) => pending.includes(field) && !text.trim();
+
   const name = values.name.trim();
-  if (!name) return { error: "Escribí el nombre del producto." };
+  if (!name && !canSkip("name", name)) {
+    return { error: "Escribí el nombre del producto." };
+  }
 
   const price = parsePrice(values.price);
-  if (price === null) {
+  if (price === null && !canSkip("price", values.price)) {
     return { error: "Escribí el precio en pesos, por ejemplo 25.000." };
   }
 
-  if (!values.categoryId) return { error: "Elegí una categoría." };
+  if (!values.categoryId && !canSkip("categoryId", values.categoryId)) {
+    return { error: "Elegí una categoría." };
+  }
 
   const variants = [];
   const seen = new Set();
@@ -92,10 +114,10 @@ export function readForm(values) {
 
   return {
     product: {
-      name,
+      ...(name && { name }),
       description: values.description.trim(),
-      price,
-      categoryId: values.categoryId,
+      ...(price !== null && { price }),
+      ...(values.categoryId && { categoryId: values.categoryId }),
       color: values.color.trim(),
     },
     variants,

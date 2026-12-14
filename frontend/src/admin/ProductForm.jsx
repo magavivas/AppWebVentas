@@ -4,6 +4,7 @@ import { api } from "./api";
 import {
   defaultStock,
   parsePrice,
+  pendingFields,
   readForm,
   toFormValues,
 } from "./productRules";
@@ -37,6 +38,11 @@ function ProductForm({ product, categories, justSaved = false }) {
   const [images, setImages] = useState(product?.images ?? []);
   const [status, setStatus] = useState(product?.status);
   const [tab, setTab] = useState("data");
+  // What the saved product still lacks; it gets shorter with each save
+  const [pending, setPending] = useState(() => pendingFields(product));
+
+  const pendingMark = (name) =>
+    pending.includes(name) && <span className="admin-pending">Pendiente</span>;
 
   function change(changes) {
     setValues((current) => ({ ...current, ...changes }));
@@ -51,7 +57,7 @@ function ProductForm({ product, categories, justSaved = false }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    const form = readForm(values);
+    const form = readForm(values, pending);
     setError(form.error ?? "");
     if (form.error) return;
 
@@ -63,6 +69,10 @@ function ProductForm({ product, categories, justSaved = false }) {
         form,
         setProductId,
         setSaveProgress,
+        () =>
+          setPending((fields) =>
+            fields.filter((name) => !(name in form.product)),
+          ),
       );
 
       if (!product) {
@@ -128,22 +138,30 @@ function ProductForm({ product, categories, justSaved = false }) {
         hidden={tab !== "data"}
       >
       <form className="admin-form" onSubmit={handleSubmit} noValidate>
+        {pending.length > 0 && (
+          <p>
+            A este borrador le faltan datos. Podés guardar lo que tengas y
+            completar el resto después.
+          </p>
+        )}
+
         <label className="field">
-          Nombre
+          <span>Nombre {pendingMark("name")}</span>
           <input maxLength={120} {...field("name")} />
         </label>
 
         <label className="field">
-          Precio (en pesos)
+          <span>Precio (en pesos) {pendingMark("price")}</span>
           <input
             inputMode="decimal"
-            placeholder="25.000"
+            // An example here would look like a price on a pending field
+            placeholder={pending.includes("price") ? "" : "25.000"}
             {...field("price")}
           />
         </label>
 
         <label className="field">
-          Categoría
+          <span>Categoría {pendingMark("categoryId")}</span>
           <select {...field("categoryId")}>
             <option value="">Elegí una</option>
             {categories.map((category) => (
@@ -249,6 +267,7 @@ function ProductForm({ product, categories, justSaved = false }) {
             onStatus={setStatus}
             hasUnsavedChanges={isDirty}
             lacking={missingFromForm({
+              name: values.name,
               priceInCents: parsePrice(values.price),
               category: categories.find(({ id }) => id === values.categoryId),
               sizes: values.sizes,

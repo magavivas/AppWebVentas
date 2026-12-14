@@ -23,14 +23,20 @@ describe("product status", () => {
     const category = { active: true };
     const sizes = [{ size: "38" }];
 
-    expect(missingFromForm({ priceInCents: 5000, category, sizes })).toEqual([]);
+    const name = "Jean";
+
+    expect(
+      missingFromForm({ name, priceInCents: 5000, category, sizes }),
+    ).toEqual([]);
     expect(
       missingFromForm({
+        name: " ",
         priceInCents: 0,
         category: { active: false },
         sizes: [{ size: " " }],
       }),
     ).toEqual([
+      "Un nombre.",
       "Un precio mayor a 0.",
       "Una categoría visible (no oculta).",
       "Al menos un talle.",

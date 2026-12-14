@@ -579,6 +579,16 @@
   min-height: 46px;
 }
 
+/* A piece of data the draft does not have yet */
+.admin-pending {
+  margin-left: 6px;
+  padding: 2px 8px;
+  border: 1px solid var(--lilac-3);
+  border-radius: 999px;
+  color: var(--ink);
+  font-size: 11px;
+}
+
 .admin-form .admin-sizes .admin-stock__hint {
   margin: 16px 0 10px;
   color: var(--mute);

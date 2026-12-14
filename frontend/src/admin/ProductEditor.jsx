@@ -33,7 +33,8 @@ function ProductEditor() {
 
   if (!categories.data) return <Pending resource={categories} />;
 
-  if (categories.data.length === 0) {
+  // An existing draft can be completed in steps, even before any category
+  if (categories.data.length === 0 && !id) {
     return (
       <>
         <h1>Nuevo producto</h1>
